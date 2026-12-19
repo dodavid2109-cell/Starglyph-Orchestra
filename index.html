@@ -3626,9 +3626,9 @@ function applyDeco(){
   /* Music Box: the ballerina in 3D, loaded only when this look is on */
   var host = skin === 'musicbox' && document.querySelector('.mb-dancer');
   if (host && window.WebGLRenderingContext){
-    import('./3d/dancer.js').then(function(m){
+    import('./3d/dancer.js?v=c9e4777c').then(function(m){
       var going = function(){ return playing || starting || (typeof LS !== 'undefined' && LS.on && !$('lsAudio').paused); };
-      m.mount(host, going); m.mountKey($('play'), going);
+      m.mount(host, going); if (m.mountKey) m.mountKey($('play'), going);
     }).catch(function(){});
   }
 }
