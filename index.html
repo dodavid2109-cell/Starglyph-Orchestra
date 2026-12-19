@@ -897,19 +897,19 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .eg-msg{margin:0;min-height:2.2em;text-align:center;font:var(--fs-big)/1.05 var(--vt);color:var(--ink)}
 .eg-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:72px}
 .eg-slot{display:flex;flex-direction:column;align-items:center;gap:4px}
-.eg-slot .g{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--key);
-  border:var(--key-bw,2px) solid var(--line);border-radius:var(--key-rad,0);transition:background .08s}
+.eg-slot .g{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--paper);
+  border:var(--key-bw,2px) solid var(--line);border-radius:var(--key-rad,0)}
 .eg-slot canvas{width:34px;height:34px;image-rendering:pixelated}
 .eg-slot .fix{width:24px;height:24px;visibility:hidden}
 .eg-slot.hot .g{background:var(--key-on)}
-.eg-slot.ok .g{background:var(--on)}
+.eg-slot.ok .g{background:#3E9E5A}
 .eg-slot.no .g{background:var(--stop)}
 .eg-slot.no .fix{visibility:visible}
 .eg-pad{display:flex;flex-direction:column;gap:6px;align-items:center}
 .eg-row{display:flex;gap:6px;justify-content:center}
 .eg-pad .gk.ek{flex:0 0 auto;width:54px;height:54px;max-width:none;padding:0;display:flex;align-items:center;justify-content:center}
 .eg-pad .gk.ek canvas{width:36px;max-width:36px;height:36px;image-rendering:pixelated;pointer-events:none}
-.ek:disabled{opacity:.45}
+.eg-pad .gk.ek:disabled{opacity:1;cursor:default}
 .ek.ping{background:var(--key-on)}
 .eg-ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .eg-ctl .pb{min-height:40px;padding-inline:12px}
@@ -4235,16 +4235,46 @@ var echoVeil = $('echoVeil');
 function egLevel(){ return ECHO_LEVELS[Math.min(EG.lv, ECHO_LEVELS.length - 1)]; }
 function egGlyphCanvas(ch){
   var cv = document.createElement('canvas'); cv.width = 17; cv.height = 17;
-  if (ch) drawKeyGlyph(cv, ch, false);
+  if (ch) cv.dataset.ch = ch;
   return cv;
 }
+/* draw a glyph in whichever ink reads best on the box behind it, with the
+   faint star a quarter of the way from the background to that ink, so it
+   stays legible on every look and on the green and red answer boxes    */
+function egSolidBg(el){
+  for (var e = el; e && e !== document.documentElement; e = e.parentElement){
+    var c = getComputedStyle(e).backgroundColor, m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) continue;
+    var p = m[1].split(',').map(parseFloat);
+    if (p.length < 4 || p[3] > .5) return '#' + p.slice(0, 3).map(function(x){ return ('0' + Math.round(x).toString(16)).slice(-2); }).join('');
+  }
+  return G0;
+}
+function egDraw(cv, ch){
+  /* pad keys are the keyboard's own keys, so they take the keyboard's glyph ink */
+  if (cv.parentElement && cv.parentElement.classList.contains('ek')){ if (ch) drawKeyGlyph(cv, ch, false); return; }
+  var box = cv.parentElement || cv, bg = egSolidBg(box);
+  var cands = [hexOf(getComputedStyle(box).color, G3), hexOf(getComputedStyle(document.documentElement).getPropertyValue('--glyph'), G3), '#1E1B18', '#FFF3E3'];
+  var ink = cands.reduce(function(a, b){ return contrast(b, bg) > contrast(a, bg) + .5 ? b : a; });
+  var ib = rgb(bg), ii = rgb(ink);
+  var faint = ib.map(function(v, i){ return Math.round(v + (ii[i] - v) * .28); });
+  var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, 17, 17);
+  if (!ch) return;
+  var img = ctx.createImageData(17, 17), s3 = C3, s1 = C1, s2 = C2;
+  C3 = ii; C1 = faint; C2 = ii;
+  drawGlyph(img, 17, 0, 0, glyphSegs(ch), null, false);
+  C3 = s3; C1 = s1; C2 = s2;
+  ctx.putImageData(img, 0, 0);
+}
+function egRedraw(root){ (root || echoVeil).querySelectorAll('canvas[data-ch]').forEach(function(cv){ egDraw(cv, cv.dataset.ch); }); }
 function egPaintStat(){
   $('egLv').textContent = 'LV ' + (EG.lv + 1);
   var h = ''; for (var i = 0; i < 3; i++) h += i < EG.hearts ? '\u2665' : '\u2661';
   $('egHearts').textContent = h; $('egHearts').setAttribute('aria-label', EG.hearts + ' lives left');
   $('egScore').textContent = EG.score;
   $('egBest').textContent = 'BEST ' + EG.best;
-  $('egSnd').textContent = 'Sound: ' + ECHO_SOUNDS[EG.snd][1];
+  var us = egSound();
+  $('egSnd').textContent = 'Sound: ' + ECHO_SOUNDS[us][1] + (us !== EG.snd ? ' (' + ECHO_SOUNDS[EG.snd][1] + ' can\u2019t reach this level)' : '');
   $('egAgain').disabled = EG.state !== 'answer';
   $('egBack').disabled = EG.state !== 'answer' || !EG.ans.length;
   $('egGo').hidden = !(EG.state === 'idle' || EG.state === 'over');
@@ -4271,6 +4301,7 @@ function egBuildPad(){
     });
     pad.appendChild(row);
   });
+  egRedraw(pad);
 }
 function egBuildSlots(){
   var box = $('egSlots'); box.innerHTML = '';
@@ -4280,6 +4311,7 @@ function egBuildSlots(){
     var fx = egGlyphCanvas(ECHO_KEY[p]); fx.className = 'fix';
     d.appendChild(g); d.appendChild(fx); box.appendChild(d);
   });
+  egRedraw(box);
 }
 function egSlot(i){ return $('egSlots').children[i]; }
 function egClearTimers(){ EG.timers.forEach(clearTimeout); EG.timers = []; }
@@ -4290,17 +4322,37 @@ function egHush(){
   var old = EG.outs; EG.outs = [];
   setTimeout(function(){ old.forEach(function(g){ try { g.disconnect(); } catch(e){} }); }, 300);
 }
+/* a sound plays the game's notes one fixed number of octaves up or down, the
+   same for the call and for every key, so a glyph always sounds the same.
+   a sound that cannot hold the whole level in its range sits that level out */
+function egShift(snd, set){
+  var meta = SMP.inst[INSTR[ECHO_SOUNDS[snd][0]].smp]; if (!meta) return null;
+  var lo = 60 + Math.min.apply(null, set), hi = 60 + Math.max.apply(null, set);
+  var best = null;
+  [0, -12, 12, -24, 24].forEach(function(sh){
+    if (best === null && lo + sh >= meta.lo && hi + sh <= meta.hi) best = sh;
+  });
+  return best;
+}
+function egFits(snd){ return egShift(snd, egLevel().set) !== null; }
+/* if the chosen sound cannot reach this level, the next one that can takes over */
+function egSound(){
+  if (egFits(EG.snd)) return EG.snd;
+  for (var k = 1; k < ECHO_SOUNDS.length; k++){ var j = (EG.snd + k) % ECHO_SOUNDS.length; if (egFits(j)) return j; }
+  return EG.snd;
+}
 /* sound a list of star notes, one every 'gap' seconds; onNote(i) fires as each one sounds */
 function egPlay(ps, gap, onNote){
   try { initAudio(); applyMix(); } catch(e){ return Promise.resolve(0); }
-  var def = INSTR[ECHO_SOUNDS[EG.snd][0]], key = spriteKey(def);
+  var snd = egSound(), def = INSTR[ECHO_SOUNDS[snd][0]], key = spriteKey(def);
   function go(){
+    var sh = egShift(snd, egLevel().set) || 0;
     var g = ac.createGain(); g.gain.value = .95; g.connect(dryG); g.connect(wetG); EG.outs.push(g);
     var t0 = ac.currentTime + .12;
-    var seq = ps.map(function(p, i){
-      return { when:t0 + i * gap, dur:gap * .92, freq:C4 * Math.pow(2, p / 12), vel:.88, art:'start' };
+    /* each note on its own line: no slides between notes, and no refolding */
+    ps.forEach(function(p, i){
+      playLine(def, [{ when:t0 + i * gap, dur:gap * .92, freq:C4 * Math.pow(2, (p + sh) / 12), vel:.88, art:'start' }], .35, g, {});
     });
-    playLine(def, seq, .35, g, {});
     if (onNote) ps.forEach(function(p, i){ egLater(function(){ onNote(i); }, (t0 + i * gap - ac.currentTime) * 1000); });
     return (t0 - ac.currentTime + ps.length * gap) * 1000;
   }
@@ -4347,7 +4399,7 @@ function egPress(ch, btn){
   var i = EG.ans.length; if (i >= EG.phrase.length) return;
   EG.ans.push({ ch:ch, p:tn.pitch });
   var d = egSlot(i), cv = d.querySelector('.g canvas');
-  drawKeyGlyph(cv, ch, false);
+  cv.dataset.ch = ch; egDraw(cv, ch);
   if (btn){ btn.classList.add('ping'); setTimeout(function(){ btn.classList.remove('ping'); }, 160); }
   egPlay([tn.pitch], .5);
   egPaintStat();
@@ -4357,7 +4409,7 @@ function egBack(){
   if (EG.state !== 'answer' || !EG.ans.length) return;
   EG.ans.pop();
   var cv = egSlot(EG.ans.length).querySelector('.g canvas');
-  cv.getContext('2d').clearRect(0, 0, 17, 17);
+  delete cv.dataset.ch; cv.getContext('2d').clearRect(0, 0, 17, 17);
   egPaintStat();
 }
 function egJudge(){
@@ -4366,6 +4418,7 @@ function egJudge(){
     var ok = EG.ans[i] && EG.ans[i].p === p; if (ok) right++;
     egSlot(i).classList.add(ok ? 'ok' : 'no');
   });
+  egRedraw($('egSlots'));
   var len = EG.phrase.length;
   if (right === len){
     var pts = 10 * len * (EG.lv + 1) + (EG.replays ? 0 : 5 * len);
@@ -4404,7 +4457,7 @@ function egStart(){
 function echoOpen(){
   if (playing || starting) stopAll();
   openVeil(echoVeil);
-  egBuildPad();
+  $('egPad').dataset.set = ''; egBuildPad();
   if (EG.state !== 'idle' && EG.state !== 'over'){ EG.state = 'idle'; }
   if (EG.state === 'idle'){ $('egSlots').innerHTML = ''; egMsg('Listen to the call, then answer it in glyphs.'); }
   egPaintStat();
