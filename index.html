@@ -640,102 +640,7 @@
   --ch7:#C77DFF;
   --ch8:#FF6B9F;
 }
-:root[data-skin="forest"]{
-  color-scheme:light;
-  --page:#EAD9B8;
-  --page-img:repeating-linear-gradient(0deg,rgba(120,80,40,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,80,40,.03) 0 1px,transparent 1px 4px);
-  --page-size:auto;
-  --panel:#FBF3E2;
-  --inset:#F1E2C4;
-  --dim:#A88C68;
-  --ink:#3B2416;
-  --line:#3B2416;
-  --glyph:#3B2416;
-  --bw:0px;
-  --rad:14px;
-  --win-sh:3px 4px 0 rgba(59,36,22,.18),0 10px 20px -12px rgba(59,36,22,.5);
-  --btn:#FBF3E2;
-  --btn-ink:#3B2416;
-  --btn-rad:10px;
-  --btn-bw:0px;
-  --btn-sh:2px 3px 0 rgba(59,36,22,.35);
-  --btn-sh-on:0 0 0 rgba(59,36,22,.35);
-  --btn-shift:2px;
-  --bar-ink:#FBF3E2;
-  --bar-align:center;
-  --bar-bb:0;
-  --b-head:#B5471B;
-  --b-score:#6E7F2E;
-  --b-lib:#B5471B;
-  --b-mix:#B5471B;
-  --b-about:#6E7F2E;
-  --b-skin:#B5471B;
-  --dither:none;
-  --dither-c:#F1E2C4;
-  --lcd:#FBF3E2;
-  --lcd-ink:#3B2416;
-  --lcd-dim:#A88C68;
-  --lcd-lo:#EADCC0;
-  --lcd-acc:#B5471B;
-  --lcd-name:#B5471B;
-  --lcd-tag:#6E7F2E;
-  --lcd-tag2:#B5471B;
-  --lcd-rad:50%;
-  --lcd-sh:none;
-  --lcd-m:0px;
-  --dot1:#B5471B;
-  --dot2:#E39B2D;
-  --dot3:#8A9A3A;
-  --dot-shape:1;
-  --dot-style:leaves;
-  --paper:#FFFAF0;
-  --rule:#F0E2C6;
-  --star:#EEDFC4;
-  --kb:#7A5232;
-  --kb-caps:#6E7F2E;
-  --key:#E39B2D;
-  --key-on:#F6D27A;
-  --key-sh:2px 3px 0 rgba(59,36,22,.35);
-  --key-rad:50% 0 50% 0;
-  --key-bw:0px;
-  --play:#6E7F2E;
-  --play-ink:#FBF3E2;
-  --stop:#B5471B;
-  --stop-ink:#FBF3E2;
-  --loop:#F6D27A;
-  --mixb:#FBF3E2;
-  --recb:#FBF3E2;
-  --on:#6E7F2E;
-  --li-on:#F6D27A;
-  --tag:#6E7F2E;
-  --tag2:#B5471B;
-  --soften:.45;
-  --px:"Fraunces",Georgia,serif;
-  --vt:"Fraunces",Georgia,serif;
-  --fs:21px;
-  --fs-l:14px;
-  --fs-big:25px;
-  --lab-case:none;
-  --lab-track:.01em;
-  --lab-w:600;
-  --cc:#6E7F2E;
-  --ct:#FBF3E2;
-  --a1:#B5471B;
-  --a2:#E39B2D;
-  --a3:#6E7F2E;
-  --a4:#C9A227;
-  --a5:#3F6B4E;
-  --a6:#8A2E1F;
-  --a7:#A86A3D;
-  --ch1:#B5471B;
-  --ch2:#E39B2D;
-  --ch3:#C9A227;
-  --ch4:#6E7F2E;
-  --ch5:#3F6B4E;
-  --ch6:#8A2E1F;
-  --ch7:#A86A3D;
-  --ch8:#7A5E8A;
-}
+
 :root[data-skin="quest"]{
   --a1-ink:#1B1B2F; --key-on-ink:#1B1B2F;
   color-scheme:light;
@@ -1624,93 +1529,6 @@ body{height:100dvh;min-height:0;overflow:hidden;margin:0}
   :root[data-skin="xylophone"] .app > .dock .in{max-width:620px;margin:0 auto}
 }
 
-/* ======================================================================== Forest
-   An autumn wood in cut paper. Layered paper hills and trees stand behind everything and
-   leaves fall while the music plays. The display is a tree stump, the channels are toadstools,
-   the score is a paper card under a branch, and the keys are fallen leaves.                  */
-.fo-scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#F6E7C9 0,#F1D9AE 55%,#E9C99A 100%)}
-.fo-scene svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-.fo-scene svg g{filter:drop-shadow(0 -3px 4px rgba(59,36,22,.25))}
-.fo-scene .sun{position:absolute;right:12%;top:8%;width:90px;height:90px;border-radius:50%;background:#F4B63F;box-shadow:0 0 0 14px rgba(244,182,63,.25)}
-.fo-scene .lf{position:absolute;top:-30px;width:14px;height:14px;border-radius:50% 0 50% 0;opacity:0;transition:opacity 1s}
-body.playing .fo-scene .lf{opacity:.95;animation:fall linear infinite}
-@keyframes fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(26px,25vh) rotate(120deg)}50%{transform:translate(-10px,50vh) rotate(220deg)}75%{transform:translate(30px,75vh) rotate(320deg)}100%{transform:translate(0,110vh) rotate(420deg)}}
-:root[data-skin="forest"] html,:root[data-skin="forest"] body{background:transparent}
-:root[data-skin="forest"] .app{max-width:600px;
-  grid-template-areas:"hdr hdr" "lcd strip" "sbar sbar" "tape tape" "kbar kbar" "kb kb" "dock dock";
-  grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;column-gap:12px;row-gap:8px}
-:root[data-skin="forest"] .hdr{background:#B5471B;border-radius:12px 16px 10px 14px;box-shadow:3px 4px 0 rgba(59,36,22,.25)}
-:root[data-skin="forest"] .hdr .bar{background:transparent;border:0;color:#FBF3E2}
-:root[data-skin="forest"] .hdr h1{font:italic 600 clamp(16px,4.6vw,19px)/1 var(--px);text-align:left;white-space:nowrap}
-:root[data-skin="forest"] .hdr .ib{border-radius:50%;background:#FBF3E2;color:#3B2416;border:0;box-shadow:1px 2px 0 rgba(59,36,22,.4)}
-/* the stump */
-:root[data-skin="forest"] .app > .lcd{align-self:center;justify-self:center;width:132px;height:132px;padding:0;margin:4px 0;border-radius:50%;justify-content:center;align-items:center;gap:2px;position:relative;
-  background:radial-gradient(circle,#F6DDB0 0 8%,transparent 8.5%),repeating-radial-gradient(circle,#E9C48E 0 5px,#D9AB6E 5px 6.5px,#E7BF86 6.5px 11px,#CF9F62 11px 12px),#E9C48E;
-  box-shadow:0 0 0 7px #7A4A2A,0 0 0 9px #5A3420,4px 6px 0 9px rgba(59,36,22,.22)}
-:root[data-skin="forest"] .app > .lcd .lrow:not(.lstat),:root[data-skin="forest"] .app > .lcd .lstat{display:none}
-:root[data-skin="forest"] .app > .lcd .big{flex-direction:column;align-items:center;gap:0;background:rgba(251,243,226,.85);padding:6px 10px;border-radius:12px}
-:root[data-skin="forest"] #bpmSeg{height:30px!important}
-:root[data-skin="forest"] .bpmw .dim{font-size:10px}
-:root[data-skin="forest"] .bigr b{font-size:13px!important;color:#B5471B!important}
-:root[data-skin="forest"] #bpmSeg polygon[opacity="1"]{fill:#3B2416} :root[data-skin="forest"] #bpmSeg polygon[opacity="0.6"]{fill:#D9AB6E;opacity:.4}
-:root[data-skin="forest"] #dots{display:none!important}
-:root[data-skin="forest"] .app > .lcd .scale{display:none}
-/* toadstools on a paper bank */
-:root[data-skin="forest"] .strip{align-self:center;border:0;flex-direction:column;align-items:stretch;gap:8px;padding:10px 10px 12px;border-radius:16px 12px 18px 10px;
-  background:#FBF3E2;box-shadow:3px 4px 0 rgba(59,36,22,.18)}
-:root[data-skin="forest"] .strip .chs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-:root[data-skin="forest"] .ch{min-height:44px!important;border:0;box-shadow:none;background:transparent;padding:0;justify-content:flex-end;font-size:12px;color:transparent}
-:root[data-skin="forest"] .ch::before{content:"";position:absolute;left:6%;right:6%;top:0;height:58%;border-radius:50% 50% 14% 14% / 85% 85% 15% 15%;
-  background:radial-gradient(circle at 30% 45%,#FBF3E2 0 3px,transparent 3.5px),radial-gradient(circle at 68% 30%,#FBF3E2 0 2.5px,transparent 3px),radial-gradient(circle at 55% 62%,#FBF3E2 0 2px,transparent 2.5px),color-mix(in srgb,var(--chc) 70%,#FBF3E2);box-shadow:1px 2px 0 rgba(59,36,22,.3)}
-:root[data-skin="forest"] .ch::after{content:attr(data-n);position:absolute;left:32%;right:32%;bottom:0;height:46%;border-radius:4px 4px 7px 7px;background:#F3E6CC;font:600 11px/1.9 var(--px);color:#3B2416;box-shadow:1px 2px 0 rgba(59,36,22,.25)}
-:root[data-skin="forest"] .ch.sel::before{background:radial-gradient(circle at 30% 45%,#FBF3E2 0 3px,transparent 3.5px),radial-gradient(circle at 68% 30%,#FBF3E2 0 2.5px,transparent 3px),radial-gradient(circle at 55% 62%,#FBF3E2 0 2px,transparent 2.5px),var(--chc)}
-:root[data-skin="forest"] .ch.sel{transform:translateY(-4px)}
-:root[data-skin="forest"] .ch:not(.live){opacity:.55}
-:root[data-skin="forest"] .ch .pip,:root[data-skin="forest"] .ch .prog{display:none}
-:root[data-skin="forest"] .chopen{max-width:none;border-radius:10px;background:#6E7F2E;color:#FBF3E2;border:0;box-shadow:2px 3px 0 rgba(59,36,22,.3)}
-/* the card under a branch */
-:root[data-skin="forest"] .b-score{position:relative;margin-top:14px;border:0;border-radius:14px 14px 0 0;background:#FBF3E2;color:#3B2416;padding:16px 14px 4px}
-:root[data-skin="forest"] .b-score::before{content:"";position:absolute;left:-6px;right:30%;top:-12px;height:22px;
-  background:radial-gradient(ellipse 9px 5px at 20% 40%,#B5471B 98%,transparent),radial-gradient(ellipse 9px 5px at 34% 70%,#E39B2D 98%,transparent),radial-gradient(ellipse 9px 5px at 48% 35%,#C9A227 98%,transparent),radial-gradient(ellipse 9px 5px at 62% 72%,#8A2E1F 98%,transparent),radial-gradient(ellipse 9px 5px at 78% 40%,#E39B2D 98%,transparent),linear-gradient(#5A3420,#5A3420) 0 55%/100% 4px no-repeat;
-  filter:drop-shadow(1px 2px 0 rgba(59,36,22,.3))}
-:root[data-skin="forest"] .b-score h2{text-align:left;font:italic 600 17px/1.1 var(--px)}
-:root[data-skin="forest"] .tapewrap{border-radius:0 0 14px 14px;box-shadow:3px 4px 0 rgba(59,36,22,.18)}
-/* fallen leaves */
-:root[data-skin="forest"] .kbar{border:0;background:transparent;padding:2px 0}
-:root[data-skin="forest"] .kt{border-radius:10px;background:#FBF3E2;color:#3B2416;border:0;box-shadow:2px 2px 0 rgba(59,36,22,.3)}
-:root[data-skin="forest"] .kt[aria-pressed="true"]{background:#F6D27A}
-:root[data-skin="forest"] .kb{border:0;border-radius:18px 14px 20px 12px;padding:12px 8px 14px;gap:7px;
-  background:radial-gradient(ellipse 30px 6px at 20% 30%,rgba(59,36,22,.15),transparent),radial-gradient(ellipse 40px 7px at 75% 80%,rgba(59,36,22,.12),transparent),#8A5E3A;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
-:root[data-skin="forest"] .gk:not(.space):not(.mark):not(.wide){border-radius:50% 0 50% 0;border:0;color:#3B2416;
-  background:linear-gradient(135deg,transparent 48.5%,rgba(59,36,22,.28) 49% 51%,transparent 51.5%),radial-gradient(ellipse at 30% 30%,rgba(255,255,255,.35),transparent 60%),var(--leaf,#E39B2D);
-  transform:rotate(var(--sr,0deg));box-shadow:1px 3px 0 rgba(40,22,10,.35)}
-:root[data-skin="forest"] .gk:not(.space):not(.mark):not(.wide) canvas{transform:rotate(calc(var(--sr,0deg) * -1))}
-:root[data-skin="forest"] .gk:not(.space):not(.mark):not(.wide).down{animation:rustle .4s ease-out}
-@keyframes rustle{25%{transform:rotate(calc(var(--sr,0deg) - 8deg))}60%{transform:rotate(calc(var(--sr,0deg) + 6deg))}}
-:root[data-skin="forest"] .gk i{color:#3B2416;opacity:.75}
-:root[data-skin="forest"] .gk.space,:root[data-skin="forest"] .gk.mark,:root[data-skin="forest"] .gk.wide{border-radius:12px 18px 10px 16px;border:0;background:#FBF3E2;color:#3B2416;box-shadow:2px 3px 0 rgba(40,22,10,.35)}
-:root[data-skin="forest"] .gk.space{background:repeating-linear-gradient(90deg,#7A4A2A 0 6px,#8E5A34 6px 9px);color:#FBF3E2}
-/* paper tags */
-:root[data-skin="forest"] .app > .dock .in{gap:8px}
-:root[data-skin="forest"] .dock .pb{border:0;border-radius:6px 16px 16px 6px;background:#FBF3E2;color:#3B2416;box-shadow:2px 3px 0 rgba(59,36,22,.35);position:relative;padding-left:20px}
-:root[data-skin="forest"] .dock .pb::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#EAD9B8;box-shadow:inset 0 0 0 1.5px #A88C68}
-:root[data-skin="forest"] #rec,:root[data-skin="forest"] #mixBtn{background:#FBF3E2;color:#3B2416} :root[data-skin="forest"] #rec{color:#B5471B}
-:root[data-skin="forest"] #rec.on{background:#B5471B;color:#FBF3E2}
-:root[data-skin="forest"] #play{background:#6E7F2E;color:#FBF3E2} :root[data-skin="forest"] #play.on{background:#B5471B;color:#FBF3E2}
-:root[data-skin="forest"] .toast{background:#3B2416;color:#FBF3E2}
-@media (min-width:900px){
-  :root[data-skin="forest"] .app{max-width:1280px;grid-template-columns:240px minmax(0,1fr) 300px;column-gap:24px;
-    grid-template-areas:"hdr hdr hdr" "lcd sbar chan" "lcd tape chan" ". tape chan" "kbar kbar kbar" "kb kb kb" "dock dock dock";
-    grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
-  :root[data-skin="forest"] .app > .lcd{width:210px;height:210px;align-self:start;margin-top:26px}
-  :root[data-skin="forest"] #bpmSeg{height:44px!important}
-    :root[data-skin="forest"] .chan{align-self:stretch;overflow-y:auto;margin-top:14px;background:#FBF3E2;border:0;border-radius:16px 12px 18px 10px;box-shadow:3px 4px 0 rgba(59,36,22,.18)}
-  :root[data-skin="forest"] .chan .chbar{background:#6E7F2E;color:#FBF3E2}
-  :root[data-skin="forest"] .chan .chs{grid-template-columns:repeat(4,minmax(0,1fr))}
-  :root[data-skin="forest"] .chan .ch{min-height:60px!important}
-  :root[data-skin="forest"] .kb{max-width:1040px;width:100%;justify-self:center;margin-top:10px}
-  :root[data-skin="forest"] .app > .dock .in{max-width:620px;margin:0 auto}
-}
 /* ======================================================================== Pixel Quest
    The app as a game screen: a status bar of hearts, level and stage; the score as an overworld
    path for a small hero; a dialogue box that types out what is happening; the channels as a
@@ -1821,16 +1639,13 @@ body.playing .fo-scene .lf{opacity:.95;animation:fall linear infinite}
   :root[data-skin="quest"] body.kbon .ch::before{display:none}
   :root[data-skin="quest"] body.kbon .qx-say{min-height:0;padding:5px 10px}
   :root[data-skin="starchart"] body.kbon .gk:not(.space):not(.mark):not(.wide){max-width:40px}
-  :root[data-skin="musicbox"] body.kbon .b-score,:root[data-skin="cassette"] body.kbon .b-score,:root[data-skin="forest"] body.kbon .b-score{display:none}
   :root[data-skin="cassette"] body.kbon .tapewrap{margin-top:14px;border-radius:12px}
-  :root[data-skin="forest"] body.kbon .tapewrap{border-radius:14px}
   :root[data-skin="musicbox"] body.kbon .tapewrap{border-radius:12px;margin-top:8px}
   :root[data-skin="musicbox"] body.kbon .app > .lcd{min-height:118px}
   :root[data-skin="musicbox"] body.kbon .kb{padding:8px 6px 10px;gap:6px}
   :root[data-skin="cassette"] body.kbon .strip{margin-top:8px;padding:6px}
   :root[data-skin="cassette"] body.kbon .ch{min-height:30px!important;font-size:0}
   :root[data-skin="cassette"] body.kbon .ch::before{height:6px;bottom:calc(6px + (100% - 16px) * var(--lvn,.7))}
-  :root[data-skin="forest"] body.kbon .ch::after{line-height:1.5}
   :root[data-skin="musicbox"] body.kbon .mb-dancer{width:36px;height:60px;margin:-44px 0 0 -18px}
   :root[data-skin="musicbox"] body.kbon .app > .lcd .big{display:flex!important}
   :root[data-skin="musicbox"] body.kbon #bpmSeg{height:22px!important}
@@ -1847,13 +1662,6 @@ body.playing .fo-scene .lf{opacity:.95;animation:fall linear infinite}
   :root[data-skin="cassette"] body.kbon .ch{min-height:42px!important}
   :root[data-skin="cassette"] body.kbon .app > .dock .pb{min-height:40px}
   :root[data-skin="cassette"] body.kbon .b-score h2{font-size:18px}
-  :root[data-skin="forest"] body.kbon .app{grid-template-columns:96px minmax(0,1fr)}
-  :root[data-skin="forest"] body.kbon .app > .lcd{width:92px;height:92px}
-  :root[data-skin="forest"] body.kbon .strip{padding:6px 8px}
-  :root[data-skin="forest"] body.kbon .app > .lcd .big{display:flex!important}
-  :root[data-skin="forest"] body.kbon #bpmSeg{height:22px!important}
-  :root[data-skin="forest"] body.kbon #dots{display:none!important}
-  :root[data-skin="forest"] body.kbon .ch{min-height:34px!important}
 }
 
 </style>
@@ -3789,14 +3597,7 @@ var SKIN_DECO = {
   cassette:[{ to:'.app', html:'<span class="deco bx-spk l" aria-hidden="true"></span><span class="deco bx-spk r" aria-hidden="true"></span>' }],
   musicbox:[{ to:'.app > .lcd', html:'<div class="deco mb-dancer"><svg viewBox="0 0 60 100" aria-hidden="true"><g fill="none" stroke="#5A2A41" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27 25C18 20 15 10 22 5"/><path d="M33 25C42 20 45 10 38 5"/><path d="M28 54L29.5 94"/><path d="M32 54L41 68L31.5 72"/></g><path d="M26 24c0-3 8-3 8 0l1 18h-10z" fill="#E58FA6" stroke="#5A2A41" stroke-width="1.5"/><path d="M10 48c6-8 34-8 40 0c-4 3-8 1-10 4c-3-3-6 1-10-1c-4 2-7-2-10 1c-2-3-6-1-10-4z" fill="#FBE3EA" stroke="#5A2A41" stroke-width="1.5"/><circle cx="30" cy="15" r="6" fill="#F6D7C3" stroke="#5A2A41" stroke-width="1.5"/><circle cx="30" cy="8" r="3.4" fill="#5A2A41"/></svg></div>' }],
   starchart:[{ to:'.app > .lcd', html:'<span class="deco sc-hand"></span>' }],
-  quest:[{ to:'.app', html:'<div class="deco qx-say" id="qxSay" aria-hidden="true"></div>' }],
-  forest:[{ to:'body', first:true, html:'<div class="deco fo-scene" aria-hidden="true"><i class="sun"></i>' +
-    '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">' +
-    '<g fill="#E2A65A"><path d="M0 170q60-40 120-10t130-20 150 10v150H0z"/></g>' +
-    '<g fill="#C9762E">' + [30,95,170,240,320,380].map(function(x, k){ var h = 70 + k * 13 % 30; return '<path d="M' + x + ' ' + (210 - h) + 'q-26 ' + (h * .55) + ' 0 ' + h + 'q26 -' + (h * .45) + ' 0 -' + h + 'z"/><rect x="' + (x - 2) + '" y="205" width="4" height="20"/>'; }).join('') + '<path d="M0 205q100-26 200-6t200-6v107H0z"/></g>' +
-    '<g fill="#A8461E">' + [10,70,140,215,290,355].map(function(x, k){ var h = 60 + k * 17 % 30; return '<circle cx="' + x + '" cy="' + (238 - h * .5) + '" r="' + (h * .45) + '"/><rect x="' + (x - 3) + '" y="' + (238 - h * .3) + '" width="6" height="' + (h * .5) + '"/>'; }).join('') + '<path d="M0 240q90-20 190 0t210-4v64H0z"/></g>' +
-    '<g fill="#6E7F2E"><path d="M0 270q110-18 220 0t180-6v36H0z"/></g></svg>' +
-    [8,18,30,41,55,63,74,86,93,49].map(function(x, k){ var c = ['#B5471B','#E39B2D','#C9A227','#8A2E1F','#6E7F2E'][k % 5]; return '<i class="lf" style="left:' + x + '%;background:' + c + ';animation-duration:' + (7 + k % 4 * 1.7) + 's;animation-delay:' + (k * .9) + 's"></i>'; }).join('') + '</div>' }]
+  quest:[{ to:'.app', html:'<div class="deco qx-say" id="qxSay" aria-hidden="true"></div>' }]
 };
 var SKIN_HOME = { starchart:'lcd' };
 function applyDeco(){
@@ -3834,7 +3635,6 @@ var SKIN_FX = {
   desk:{ order:'abc', click:'pad' },
   starchart:{ order:'qwerty', click:'chime', stars:true, arc:true },
   xylophone:{ order:'pitch', click:'tock', bars:true },
-  forest:{ order:'qwerty', click:'leaf', leaves:true },
   quest:{ order:'qwerty', click:'blip', hero:true }
 };
 function fx(){ return SKIN_FX[skin] || SKIN_FX.gameboy; }
@@ -4862,7 +4662,6 @@ var SKINS = [
   { id:'desk', n:'Mixing Desk', sw:['#9EA3AA', '#E4E6E9', '#24282D', '#12151A', '#FF4D4D', '#3DDC84'] },
   { id:'starchart', n:'Star Chart', sw:['#0C1230', '#161D44', '#10163A', '#080C24', '#C9C3FF', '#C9A85C'] },
   { id:'xylophone', n:'Toy Xylophone', sw:['#FFF1C9', '#FFFFFF', '#FF6B6B', '#FFD93D', '#FF9F45', '#6BCB77'] },
-  { id:'forest', n:'Forest', sw:['#EAD9B8', '#FBF3E2', '#B5471B', '#FBF3E2', '#E39B2D', '#6E7F2E'] },
   { id:'quest', n:'Pixel Quest', sw:['#4E9A3E', '#1E2A5A', '#10183A', '#0B0F24', '#FF9F40', '#5DD36A'] }
 ];
 var skin = 'gameboy';
