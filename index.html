@@ -889,6 +889,33 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
           max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .veil.open{display:flex}
+/* Echo, the listening game */
+.b-echo{background:var(--b-echo,var(--b-skin))}
+.echo{padding:12px;display:flex;flex-direction:column;gap:12px}
+.eg-stat{display:flex;justify-content:space-between;gap:8px;font-family:var(--px);font-size:var(--fs-l);
+  text-transform:var(--lab-case);color:var(--ink);font-variant-numeric:tabular-nums}
+.eg-msg{margin:0;min-height:2.2em;text-align:center;font:var(--fs-big)/1.05 var(--vt);color:var(--ink)}
+.eg-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:72px}
+.eg-slot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.eg-slot .g{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--key);
+  border:var(--key-bw,2px) solid var(--line);border-radius:var(--key-rad,0);transition:background .08s}
+.eg-slot canvas{width:34px;height:34px;image-rendering:pixelated}
+.eg-slot .fix{width:24px;height:24px;visibility:hidden}
+.eg-slot.hot .g{background:var(--key-on)}
+.eg-slot.ok .g{background:var(--on)}
+.eg-slot.no .g{background:var(--stop)}
+.eg-slot.no .fix{visibility:visible}
+.eg-pad{display:flex;flex-direction:column;gap:6px;align-items:center}
+.eg-row{display:flex;gap:6px;justify-content:center}
+.eg-pad .gk.ek{flex:0 0 auto;width:54px;height:54px;max-width:none;padding:0;display:flex;align-items:center;justify-content:center}
+.eg-pad .gk.ek canvas{width:36px;max-width:36px;height:36px;image-rendering:pixelated;pointer-events:none}
+.ek:disabled{opacity:.45}
+.ek.ping{background:var(--key-on)}
+.eg-ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eg-ctl .pb{min-height:40px;padding-inline:12px}
+.eg-ctl [hidden]{display:none}
+.eg-note{margin:0;font-size:var(--fs-s, 13px);opacity:.8;text-align:center}
+@media (max-width:380px){ .eg-pad .gk.ek{width:48px;height:48px} .eg-slot .g{width:36px;height:36px} .eg-slot canvas{width:28px;height:28px} }
 .veil .win{width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column}
 .veil .scroll{overflow-y:auto;min-height:0}
 .lib h3{margin:0;padding:10px 12px 6px;font-size:calc(var(--fs-l) - 1px);border-top:var(--bw) solid var(--line);background:var(--inset)}
@@ -1692,6 +1719,7 @@ body{height:100dvh;min-height:0;overflow:hidden;margin:0}
       <h1>Starglyph Orchestra</h1>
       <button class="ib" id="shelfBtn" aria-label="Open the shelf"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M0 1h2v7H0zM3 0h2v8H3zM6 2h2v6H6z" fill="currentColor"/></svg></button>
       <button class="ib" id="skinBtn" aria-label="Change the look"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M0 0h3v3H0zM5 0h3v3H5zM0 5h3v3H0zM5 5h3v3H5z" fill="currentColor"/></svg></button>
+      <button class="ib" id="echoBtn" aria-label="Play Echo, the listening game"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M1 1h6v1h1v5H6V6H2v1H0V2h1zM2 3v1H1v1h1v1h1V5h1V4H3V3zM5 3h1v1H5zM6 4h1v1H6z" fill="currentColor" fill-rule="evenodd"/></svg></button>
       <button class="ib inst" id="installBtn" aria-label="Install the app" hidden><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M3 0h2v4h2v1H6v1H5v1H3V6H2V5H1V4h2zM0 7h8v1H0z" fill="currentColor"/></svg></button>
       <button class="ib" id="info" aria-label="About">?</button>
     </div>
@@ -1806,6 +1834,24 @@ body{height:100dvh;min-height:0;overflow:hidden;margin:0}
   <div class="bar b-skin"><button class="ib" data-close aria-label="Close">&lt;</button><h2 id="skT">Look</h2><span class="ib" aria-hidden="true" style="visibility:hidden"></span></div>
   <div class="dither"></div>
   <div class="scroll body"><div class="skins" id="skins"></div></div>
+</div></div>
+
+<div class="veil" id="echoVeil"><div class="win" role="dialog" aria-modal="true" aria-labelledby="egT">
+  <div class="bar b-echo"><button class="ib" data-close aria-label="Close">&lt;</button><h2 id="egT">Echo</h2><span class="ib" aria-hidden="true" style="visibility:hidden"></span></div>
+  <div class="dither"></div>
+  <div class="scroll echo">
+    <div class="eg-stat"><span id="egLv">LV 1</span><span id="egHearts" aria-label="Lives"></span><span id="egScore">0</span><span id="egBest">BEST 0</span></div>
+    <p class="eg-msg" id="egMsg" aria-live="polite">Listen to the call, then answer it in glyphs.</p>
+    <div class="eg-slots" id="egSlots"></div>
+    <div class="eg-pad" id="egPad"></div>
+    <div class="eg-ctl">
+      <button class="pb" id="egGo" type="button">Start</button>
+      <button class="pb" id="egAgain" type="button">Hear again</button>
+      <button class="pb" id="egBack" type="button" aria-label="Take back the last glyph">&lt;&lt;</button>
+    </div>
+    <div class="eg-ctl"><button class="pb" id="egSnd" type="button">Sound: Talking drum</button></div>
+    <p class="eg-note">Any glyph that sounds the right note counts. The pad lays the notes out low to high, and a missed note shows the glyph that plays it. Type on a keyboard too: Space hears the call again.</p>
+  </div>
 </div></div>
 
 <div class="veil shelfV" id="shelfVeil"><div class="win shelfwin" role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -4160,6 +4206,241 @@ function closeVeil(v){ v.classList.remove('open'); }
 [libVeil, mixVeil, aboutVeil].forEach(function(v){
   v.addEventListener('click', function(e){ if (e.target === v || e.target.hasAttribute('data-close')) closeVeil(v); });
 });
+/* ============================================================ echo
+   A listening game beside the instrument. The app calls a short phrase and
+   the player answers it in glyphs. Any glyph that sounds the right note
+   counts, and a missed note shows the one glyph the starter books use for
+   it. Three right answers move up a level: longer calls, then more notes. */
+var ECHO_KEY = { '-12':'f', '-10':'r', '-8':'c', '-5':'i', '-3':'m', '0':'g', '2':'j', '4':'n',
+                 '7':'L', '9':'P', '12':'Y', '14':'Q', '16':'I', '19':'N', '21':'J' };
+var ECHO_ALL = [-12, -10, -8, -5, -3, 0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+var ECHO_LEVELS = [
+  { len:2, set:[0, 4, 7] },
+  { len:3, set:[0, 2, 4, 7, 9] },
+  { len:4, set:[0, 2, 4, 7, 9] },
+  { len:4, set:[0, 2, 4, 7, 9, 12, 14, 16] },
+  { len:5, set:[0, 2, 4, 7, 9, 12, 14, 16] },
+  { len:5, set:[0, 2, 4, 7, 9, 12, 14, 16, 19, 21] },
+  { len:6, set:ECHO_ALL },
+  { len:7, set:ECHO_ALL },
+  { len:8, set:ECHO_ALL }
+];
+var ECHO_SOUNDS = [['talkingdrum', 'Talking drum'], ['kalimba', 'Kalimba'], ['balafon', 'Balafon'],
+                   ['marimba', 'Marimba'], ['piano', 'Grand piano'], ['flute', 'Flute']];
+var EG = { lv:0, hearts:3, score:0, wins:0, best:0, phrase:[], ans:[], state:'idle', replays:0, snd:0,
+           timers:[], outs:[], gap:.5 };
+try { EG.best = +(localStorage.getItem('sg-echo-best') || 0); EG.snd = +(localStorage.getItem('sg-echo-snd') || 0) % ECHO_SOUNDS.length; } catch(e){}
+var echoVeil = $('echoVeil');
+
+function egLevel(){ return ECHO_LEVELS[Math.min(EG.lv, ECHO_LEVELS.length - 1)]; }
+function egGlyphCanvas(ch){
+  var cv = document.createElement('canvas'); cv.width = 17; cv.height = 17;
+  if (ch) drawKeyGlyph(cv, ch, false);
+  return cv;
+}
+function egPaintStat(){
+  $('egLv').textContent = 'LV ' + (EG.lv + 1);
+  var h = ''; for (var i = 0; i < 3; i++) h += i < EG.hearts ? '\u2665' : '\u2661';
+  $('egHearts').textContent = h; $('egHearts').setAttribute('aria-label', EG.hearts + ' lives left');
+  $('egScore').textContent = EG.score;
+  $('egBest').textContent = 'BEST ' + EG.best;
+  $('egSnd').textContent = 'Sound: ' + ECHO_SOUNDS[EG.snd][1];
+  $('egAgain').disabled = EG.state !== 'answer';
+  $('egBack').disabled = EG.state !== 'answer' || !EG.ans.length;
+  $('egGo').hidden = !(EG.state === 'idle' || EG.state === 'over');
+  $('egGo').textContent = EG.state === 'over' ? 'Play again' : 'Start';
+  $('egPad').querySelectorAll('.ek').forEach(function(b){ b.disabled = EG.state !== 'answer'; });
+}
+function egMsg(t){ $('egMsg').textContent = t; }
+function egBuildPad(){
+  var pad = $('egPad'), set = egLevel().set.slice().sort(function(a, b){ return a - b; });
+  if (pad.dataset.set === set.join(',')) return;
+  pad.dataset.set = set.join(','); pad.innerHTML = '';
+  /* one row per octave, highest on top, notes low to high from the left */
+  [1, 0, -1].forEach(function(o){
+    var ps = set.filter(function(p){ return Math.floor(p / 12) === o; });
+    if (!ps.length) return;
+    var row = document.createElement('div'); row.className = 'eg-row';
+    ps.forEach(function(p){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gk ek'; b.dataset.p = p;
+      b.setAttribute('aria-label', 'Glyph ' + ECHO_KEY[p]);
+      b.appendChild(egGlyphCanvas(ECHO_KEY[p]));
+      b.addEventListener('pointerdown', function(e){ e.preventDefault(); egPress(ECHO_KEY[p], b); });
+      b.addEventListener('click', function(e){ if (e.detail === 0) egPress(ECHO_KEY[p], b); });
+      row.appendChild(b);
+    });
+    pad.appendChild(row);
+  });
+}
+function egBuildSlots(){
+  var box = $('egSlots'); box.innerHTML = '';
+  EG.phrase.forEach(function(p, i){
+    var d = document.createElement('div'); d.className = 'eg-slot';
+    var g = document.createElement('div'); g.className = 'g'; g.appendChild(egGlyphCanvas(null));
+    var fx = egGlyphCanvas(ECHO_KEY[p]); fx.className = 'fix';
+    d.appendChild(g); d.appendChild(fx); box.appendChild(d);
+  });
+}
+function egSlot(i){ return $('egSlots').children[i]; }
+function egClearTimers(){ EG.timers.forEach(clearTimeout); EG.timers = []; }
+function egLater(fn, ms){ EG.timers.push(setTimeout(fn, ms)); }
+function egHush(){
+  var now = ac ? ac.currentTime : 0;
+  EG.outs.forEach(function(g){ try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(.0001, now + .08); } catch(e){} });
+  var old = EG.outs; EG.outs = [];
+  setTimeout(function(){ old.forEach(function(g){ try { g.disconnect(); } catch(e){} }); }, 300);
+}
+/* sound a list of star notes, one every 'gap' seconds; onNote(i) fires as each one sounds */
+function egPlay(ps, gap, onNote){
+  try { initAudio(); applyMix(); } catch(e){ return Promise.resolve(0); }
+  var def = INSTR[ECHO_SOUNDS[EG.snd][0]], key = spriteKey(def);
+  function go(){
+    var g = ac.createGain(); g.gain.value = .95; g.connect(dryG); g.connect(wetG); EG.outs.push(g);
+    var t0 = ac.currentTime + .12;
+    var seq = ps.map(function(p, i){
+      return { when:t0 + i * gap, dur:gap * .92, freq:C4 * Math.pow(2, p / 12), vel:.88, art:'start' };
+    });
+    playLine(def, seq, .35, g, {});
+    if (onNote) ps.forEach(function(p, i){ egLater(function(){ onNote(i); }, (t0 + i * gap - ac.currentTime) * 1000); });
+    return (t0 - ac.currentTime + ps.length * gap) * 1000;
+  }
+  if (key && !smpBuf[key]) return loadSprite(key).then(go, function(){ return 0; });
+  return Promise.resolve(go());
+}
+/* a call that sings: mostly steps along the star's notes, now and then a leap */
+function egPhrase(){
+  var lv = egLevel(), set = lv.set.slice().sort(function(a, b){ return a - b; }), n = set.length;
+  var i = Math.floor(n / 2 + (Math.random() - .5) * n * .6), out = [set[i]];
+  while (out.length < lv.len){
+    var r = Math.random(), step = r < .34 ? 1 : r < .68 ? -1 : r < .8 ? 2 : r < .92 ? -2 : (Math.random() < .5 ? 3 : -3);
+    if (n <= 3) step = Math.random() < .5 ? 1 : -1;
+    var j = i + step;
+    if (j < 0 || j >= n) j = i - step;
+    j = Math.max(0, Math.min(n - 1, j));
+    if (j === i && out.length >= 2 && out[out.length - 2] === set[i]) continue;
+    i = j; out.push(set[i]);
+  }
+  return out;
+}
+function egRound(){
+  egClearTimers();
+  /* never the same call twice in a row */
+  var prev = EG.phrase.join(','), tries = 0;
+  do { EG.phrase = egPhrase(); } while (EG.phrase.join(',') === prev && ++tries < 8);
+  EG.ans = []; EG.replays = 0;
+  EG.gap = Math.max(.34, .56 - EG.lv * .025);
+  egBuildPad(); egBuildSlots();
+  egCall();
+}
+function egCall(){
+  EG.state = 'call'; egPaintStat(); egMsg('Listen\u2026');
+  egPlay(EG.phrase, EG.gap, function(i){
+    var d = egSlot(i); if (!d) return;
+    d.classList.add('hot'); egLater(function(){ d.classList.remove('hot'); }, EG.gap * 800);
+  }).then(function(ms){
+    egLater(function(){ if (EG.state !== 'call') return; EG.state = 'answer'; egPaintStat(); egMsg('Your turn'); }, Math.max(0, ms - 120));
+  });
+}
+function egPress(ch, btn){
+  if (EG.state !== 'answer') return;
+  var tn = toneNote(ch); if (!tn) return;
+  var i = EG.ans.length; if (i >= EG.phrase.length) return;
+  EG.ans.push({ ch:ch, p:tn.pitch });
+  var d = egSlot(i), cv = d.querySelector('.g canvas');
+  drawKeyGlyph(cv, ch, false);
+  if (btn){ btn.classList.add('ping'); setTimeout(function(){ btn.classList.remove('ping'); }, 160); }
+  egPlay([tn.pitch], .5);
+  egPaintStat();
+  if (EG.ans.length === EG.phrase.length){ EG.state = 'judge'; egPaintStat(); egLater(egJudge, 420); }
+}
+function egBack(){
+  if (EG.state !== 'answer' || !EG.ans.length) return;
+  EG.ans.pop();
+  var cv = egSlot(EG.ans.length).querySelector('.g canvas');
+  cv.getContext('2d').clearRect(0, 0, 17, 17);
+  egPaintStat();
+}
+function egJudge(){
+  var right = 0;
+  EG.phrase.forEach(function(p, i){
+    var ok = EG.ans[i] && EG.ans[i].p === p; if (ok) right++;
+    egSlot(i).classList.add(ok ? 'ok' : 'no');
+  });
+  var len = EG.phrase.length;
+  if (right === len){
+    var pts = 10 * len * (EG.lv + 1) + (EG.replays ? 0 : 5 * len);
+    EG.score += pts; EG.wins++;
+    var up = EG.wins % 3 === 0 && EG.lv < ECHO_LEVELS.length - 1;
+    if (EG.score > EG.best){ EG.best = EG.score; try { localStorage.setItem('sg-echo-best', EG.best); } catch(e){} }
+    egMsg(up ? 'Right! +' + pts + '. Level ' + (EG.lv + 2) + '!' : 'Right! +' + pts);
+    egPaintStat();
+    /* the answer comes back, quicker, as the echo */
+    egPlay(EG.phrase, EG.gap * .7).then(function(ms){
+      egLater(function(){ if (up) EG.lv++; egRound(); }, ms + 650);
+    });
+  } else {
+    EG.hearts--;
+    egPaintStat();
+    egMsg(EG.hearts ? right + ' of ' + len + '. Here is the call again' : 'Out of lives. Here is the call');
+    /* replay the call with the right glyphs lit in turn */
+    egLater(function(){
+      egPlay(EG.phrase, EG.gap, function(i){
+        var d = egSlot(i); if (!d) return; d.classList.add('hot');
+        egLater(function(){ d.classList.remove('hot'); }, EG.gap * 800);
+      }).then(function(ms){
+        egLater(function(){
+          if (EG.hearts > 0) egRound();
+          else { EG.state = 'over'; egMsg('Game over. Score ' + EG.score + (EG.score >= EG.best && EG.score ? ', a new best!' : '')); egPaintStat(); }
+        }, ms + 900);
+      });
+    }, 700);
+  }
+}
+function egStart(){
+  if (playing || starting) stopAll();
+  EG.lv = 0; EG.hearts = 3; EG.score = 0; EG.wins = 0;
+  egRound();
+}
+function echoOpen(){
+  if (playing || starting) stopAll();
+  openVeil(echoVeil);
+  egBuildPad();
+  if (EG.state !== 'idle' && EG.state !== 'over'){ EG.state = 'idle'; }
+  if (EG.state === 'idle'){ $('egSlots').innerHTML = ''; egMsg('Listen to the call, then answer it in glyphs.'); }
+  egPaintStat();
+  $('egGo').focus();
+}
+function echoClose(){
+  egClearTimers(); egHush();
+  if (EG.state !== 'over') EG.state = 'idle';
+  closeVeil(echoVeil);
+}
+$('echoBtn').addEventListener('click', echoOpen);
+echoVeil.addEventListener('click', function(e){ if (e.target === echoVeil || e.target.hasAttribute('data-close')) echoClose(); });
+$('egGo').addEventListener('click', egStart);
+$('egAgain').addEventListener('click', function(){
+  if (EG.state !== 'answer') return;
+  EG.replays++; EG.state = 'call'; egPaintStat(); egMsg('Listen\u2026');
+  egPlay(EG.phrase, EG.gap, function(i){
+    var d = egSlot(i); if (!d) return; d.classList.add('hot');
+    egLater(function(){ d.classList.remove('hot'); }, EG.gap * 800);
+  }).then(function(ms){ egLater(function(){ if (EG.state !== 'call') return; EG.state = 'answer'; egPaintStat(); egMsg('Your turn'); }, Math.max(0, ms - 120)); });
+});
+$('egBack').addEventListener('click', egBack);
+$('egSnd').addEventListener('click', function(){
+  EG.snd = (EG.snd + 1) % ECHO_SOUNDS.length;
+  try { localStorage.setItem('sg-echo-snd', EG.snd); } catch(e){}
+  egPaintStat();
+  egPlay([0, 4, 7], .18);
+});
+document.addEventListener('keydown', function(e){
+  if (!echoVeil.classList.contains('open') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[A-Za-z]$/.test(e.key)){ e.preventDefault(); egPress(e.key); }
+  else if (e.key === 'Backspace'){ e.preventDefault(); egBack(); }
+  else if (e.key === ' ' && EG.state === 'answer'){ e.preventDefault(); $('egAgain').click(); }
+  else if (e.key === 'Enter' && (EG.state === 'idle' || EG.state === 'over') && document.activeElement !== $('egGo')){ e.preventDefault(); egStart(); }
+});
+
 
 /* ============================================================ panel */
 tracks.forEach(function(tr, i){
@@ -4444,8 +4725,8 @@ $('meterPick').querySelectorAll('.pb').forEach(function(b){
   });
 });
 document.addEventListener('keydown', function(e){
-  var open = [libVeil, mixVeil, aboutVeil, skinVeil, shelfVeil, takeVeil].some(function(v){ return v.classList.contains('open'); });
-  if (e.key === 'Escape'){ [libVeil, mixVeil, aboutVeil, skinVeil, takeVeil].forEach(closeVeil); closeShelf(); return; }
+  var open = [libVeil, mixVeil, aboutVeil, skinVeil, shelfVeil, takeVeil, $('echoVeil')].some(function(v){ return v.classList.contains('open'); });
+  if (e.key === 'Escape'){ if ($('echoVeil').classList.contains('open')) echoClose(); [libVeil, mixVeil, aboutVeil, skinVeil, takeVeil].forEach(closeVeil); closeShelf(); return; }
   if (open || e.metaKey || e.ctrlKey || e.altKey) return;
   var a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
