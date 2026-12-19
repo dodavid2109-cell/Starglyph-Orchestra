@@ -11,10 +11,8 @@ verse 8, chorus 8, ending 2.  42 bars, about 81 seconds.
 """
 import json, random
 
-TM = json.load(open('/home/claude/build/tonemap.json'))['map']
-BY = {}
-for c, v in sorted(TM.items()):
-    BY.setdefault(v['p'], []).append(c)
+# one glyph per note, the one with the fewest strokes (see canon_glyphs.py)
+BY = {int(k): v for k, v in json.load(open('/home/claude/build/canon.json'))['canon'].items()}
 NOTE = {'C': 0, 'D': 2, 'E': 4, 'G': 7, 'A': 9}
 def M(s):                       # 'E5' -> midi
     return NOTE[s[0]] + 12 * (int(s[1:]) + 1)
@@ -36,7 +34,7 @@ def spell(events, total, oct_=0, rnd=None):
             p = m - 60 - 12 * oct_
             cand = [c for c in BY.get(p, []) if c not in word]
             if not cand: raise ValueError('no glyph for midi %d (p=%d)' % (m, p))
-            word += rnd.choice(cand)
+            word += cand[0]
         out.append(word + ',' * (du - 1))
         t = st + du
     assert t <= total, (t, total)
