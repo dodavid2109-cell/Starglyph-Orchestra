@@ -2547,8 +2547,34 @@ function initAudio(){
   wetG = ac.createGain(); wetG.gain.value = .3;
   wetG.connect(rv); rv.connect(comp);
   initScope();
+  if (ac.addEventListener) ac.addEventListener('statechange', keepAwake);
 }
 function clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
+/* Background play on Android. Chrome keeps a media element playing when you
+   leave the app, but pauses plain Web Audio. So while live Play runs, the mix
+   goes through a media stream into an <audio> element, and Android treats it
+   like any music app. Typing sounds outside playback stay on the direct path. */
+var BG_ROUTE = /Android/i.test(navigator.userAgent), liveOut = null, liveEl = null, liveRouted = false;
+function routeLive(on){
+  if (!BG_ROUTE || !ac || !master || !ac.createMediaStreamDestination) return;
+  try {
+    if (on && !liveRouted){
+      if (!liveOut){ liveOut = ac.createMediaStreamDestination(); liveEl = new Audio(); liveEl.setAttribute('playsinline', ''); liveEl.srcObject = liveOut.stream;
+        liveEl.addEventListener('pause', function(){ if (!liveRouted || !(playing || starting)) return; if (document.hidden) stopAll(); else { var p = liveEl.play(); if (p && p.catch) p.catch(function(){}); } }); }
+      master.connect(liveOut);
+      var p = liveEl.play();
+      if (p && p.then) p.then(function(){ if (liveRouted) try { master.disconnect(ac.destination); } catch(e){} }).catch(function(){ routeLive(false); });
+      liveRouted = true;
+    } else if (!on && liveRouted){
+      liveRouted = false;
+      try { master.connect(ac.destination); } catch(e){}
+      try { master.disconnect(liveOut); } catch(e){}
+      try { liveEl.pause(); } catch(e){}
+    }
+  } catch(e){ liveRouted = false; try { master.connect(ac.destination); } catch(e2){} }
+}
+/* if the system suspends the audio clock while we play, wake it */
+function keepAwake(){ if (ac && (playing || starting) && ac.state !== 'running') { try { ac.resume(); } catch(e){} } }
 
 
 /* ============================================================ voice engine
@@ -4170,7 +4196,7 @@ function stopAll(keepRec){
   playing = false; starting = false; statusMsg = '';
   if (schedTimer){ clearInterval(schedTimer); schedTimer = null; }
   if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
-  killSound(); setPlayingUi(false);
+  killSound(); setPlayingUi(false); routeLive(false);
   if (typeof mediaLive === 'function' && !(typeof LS !== 'undefined' && LS.on)) mediaLive(false);
   tracks.forEach(function(t){ t.prog.style.width = '0'; });
   $('needle').style.left = '0'; $('app').style.setProperty('--prog', 0);
@@ -4265,6 +4291,7 @@ function play(){
   if (starting) return;
   stopAll(true); rebuild();
   if (longest <= .002) return;
+  routeLive(true);
   var keys = {};
   tracks.forEach(function(tr){ if (!isLive(tr)) return; var k = spriteKey(INSTR[tr.inst]); if (k && !smpBuf[k]) keys[k] = 1; });
   starting = true; setPlayingUi(true);
@@ -5291,7 +5318,7 @@ function saveNow(){
     clearTimeout(tag._t); tag._t = setTimeout(function(){ tag.classList.remove('on'); }, 1400); }
 }
 setInterval(saveNow, 1200);
-document.addEventListener('visibilitychange', function(){ if (document.hidden){ saveNow(); if (playing) schedule(); } });
+document.addEventListener('visibilitychange', function(){ keepAwake(); if (document.hidden){ saveNow(); if (playing) schedule(); } });
 window.addEventListener('pagehide', saveNow);
 
 function makeBook(title, piece, starter){

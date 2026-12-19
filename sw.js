@@ -2,7 +2,7 @@
    The page and its small files: network first, so updates arrive at once,
    with the cached copy when offline. Instrument recordings: cached the first
    time they are played, then served from the cache. Fonts: cached too.     */
-const VERSION = '57a90dc7a6';
+const VERSION = '72394e380e';
 const CORE = 'sgo-core-' + VERSION, SOUNDS = 'sgo-sounds-v1', FONTS = 'sgo-fonts-v1';
 const CORE_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const ALL_SOUNDS = ["banjo.mp3", "bassclar.mp3", "bassoon.mp3", "cello.mp3", "clarinet.mp3", "contrabass.mp3", "contrabsn.mp3", "coranglais.mp3", "flute.mp3", "guitar.mp3", "horn.mp3", "kit_hand.mp3", "kit_orch.mp3", "kit_studio.mp3", "mandolin.mp3", "oboe.mp3", "pizz.mp3", "sax.mp3", "trombone.mp3", "trumpet.mp3", "tuba.mp3", "viola.mp3", "violin.mp3"];
