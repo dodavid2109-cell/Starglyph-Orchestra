@@ -7,6 +7,14 @@
 <meta name="description" content="Write music in starglyphs. A pentagram lettering system played by a recorded orchestra.">
 <meta property="og:title" content="starglyph orchestra">
 <meta property="og:description" content="Write music in starglyphs. A pentagram lettering system played by a recorded orchestra.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2C14E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Starglyphs">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&family=Pixelify+Sans:wght@400;600&family=Jost:wght@400;500;600&family=Space+Mono:wght@400;700&family=Chakra+Petch:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
@@ -407,16 +415,109 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
   .pb{padding-inline:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#rec.on{animation:none}}
+
+/* ================================================================ app shell */
+html,body{height:100%}
+body{height:100dvh;min-height:0;overflow:hidden;margin:0}
+.app{flex:1 1 auto;min-height:0;width:100%;max-width:620px;margin:0 auto;display:grid;gap:10px;overflow:hidden;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hdr" "lcd" "score";
+  padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px))}
+.hdr{grid-area:hdr} .app > .lcd{grid-area:lcd;margin:var(--lcd-m)} .score{grid-area:score}
+.hdr .bar{padding:5px 8px}
+.score{display:flex;flex-direction:column;min-height:0}
+.tapewrap{flex:1 1 auto;min-height:56px;overflow-y:auto;overflow-x:hidden;background:var(--paper);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dock{position:relative;flex:0 0 auto}
+.ib.inst[hidden]{display:none}
+/* the channel strip above the score */
+.strip{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:var(--bw) solid var(--line);background:var(--panel)}
+.strip .chs{flex:1;min-width:0;gap:4px}
+.strip .ch{min-height:34px}
+.chopen{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:calc(var(--fs-l) - 1px);max-width:42%}
+.chopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chopen svg{width:12px;height:12px;flex:0 0 auto}
+/* the channel panel is a sheet on small screens */
+.chclose{display:none}
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(30,26,34,.34);display:none}
+.scrim.on{display:block}
+@media (max-width:899px){
+  .chan{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:82dvh;overflow-y:auto;
+    border-bottom:0;border-radius:var(--rad) var(--rad) 0 0;transform:translateY(102%);transition:transform .22s ease;visibility:hidden;
+    padding-bottom:env(safe-area-inset-bottom,0px);max-width:620px;margin:0 auto}
+  .chan.open{transform:none;visibility:visible}
+  .chclose{display:flex}
+  .app > .lcd{padding:9px 12px 8px;gap:6px}
+  #bpmSeg{height:38px}
+  #dots{height:46px}
+  .scale{height:24px}
+  .scale .lab{top:11px;font-size:calc(var(--fs-l) - 4px)}
+  .bigr b{font-size:calc(var(--fs-big) - 2px)}
+}
+@media (max-width:899px){ body.kbon #dots{display:none} }
+@media (max-width:899px) and (max-height:760px){ #dots{display:none} }
+@media (max-width:899px) and (max-height:760px){ body.kbon .app > .lcd .big, body.kbon .app > .lcd .scale{display:none} body.kbon .score .dither{display:none} }
+@media (max-width:899px) and (max-height:640px){ .app > .lcd .scale{display:none} }
+@media (min-width:900px){
+  .app{max-width:1320px;gap:14px;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"hdr hdr" "lcd score" "chan score";padding:16px max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px))}
+  .chan{grid-area:chan;min-height:0;overflow-y:auto}
+  .chopen{display:none}
+  .strip{display:none}
+  .scrim{display:none!important}
+  .dock .in{max-width:720px}
+}
+/* ================================================================ keyboard */
+.kbar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:var(--bw) solid var(--line);background:var(--kb);flex:0 0 auto}
+.kgap{flex:1}
+.kt{border:var(--btn-bw) solid var(--line);background:var(--btn);color:var(--btn-ink);border-radius:var(--btn-rad);box-shadow:var(--btn-sh);
+  font:var(--lab-w) calc(var(--fs-l) - 1px)/1 var(--px);text-transform:var(--lab-case);letter-spacing:var(--lab-track);
+  min-height:32px;min-width:34px;padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kt svg{width:12px;height:12px;display:block}
+.kt[aria-pressed="true"]{background:var(--key-on)}
+.kt:active{box-shadow:var(--btn-sh-on);transform:translate(var(--btn-shift),var(--btn-shift))}
+#kHide[aria-pressed="true"] .kdn{transform:rotate(180deg)}
+.kb{flex:0 0 auto;gap:6px;padding:8px 6px 10px}
+.kb.off{display:none}
+.kr{gap:5px;width:100%;max-width:660px;margin:0 auto}
+.gk{position:relative;height:50px;max-width:56px;flex-direction:column}
+.gk canvas{max-width:30px}
+.gk i{position:absolute;right:3px;bottom:2px;font:var(--lab-w) 10px/1 var(--px);font-style:normal;opacity:.62;display:none;pointer-events:none}
+.kb.hints .gk i{display:block}
+.gk.mark,.gk.space{gap:3px}
+.gk b{display:block;font:var(--lab-w) 9px/1 var(--px);text-transform:var(--lab-case);letter-spacing:var(--lab-track);opacity:.75;pointer-events:none}
+.gk svg{pointer-events:none}
+.gk.shift.on{background:var(--key-on)}
+.gk.shift.lock{background:var(--key-on)}
+.gk.shift.lock::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:3px;background:currentColor}
+.gk.wide{max-width:76px}
+.gk.mark{max-width:64px}
+.gk.down{transform:translate(1px,1px);box-shadow:none;background:var(--key-on)}
+.kpop{position:fixed;z-index:60;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:2px;
+  background:var(--key);color:var(--ink);border:var(--key-bw) solid var(--line);border-radius:var(--key-rad);box-shadow:var(--key-sh);padding:6px 8px 5px}
+.kpop.on{display:flex}
+.kpop canvas{width:64px;height:64px;display:block;image-rendering:pixelated}
+.kpop b{font:var(--lab-w) 12px/1 var(--px)}
+@media (min-width:900px){ .gk{height:54px;max-width:62px} .gk canvas{max-width:32px} }
+@media (max-width:899px) and (max-height:700px){ .gk{height:44px} .kb{gap:5px;padding:6px 6px 8px} }
+/* ================================================================ toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);z-index:70;
+  background:var(--lcd);color:var(--lcd-ink);font:var(--lab-w) var(--fs-l)/1.2 var(--px);text-transform:var(--lab-case);letter-spacing:var(--lab-track);
+  padding:10px 14px;border-radius:var(--btn-rad);box-shadow:var(--btn-sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:min(92vw,460px);display:flex;align-items:center;gap:12px}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.offrow{margin:4px 0 14px}.offrow .pb{width:100%}
+.toast button{border:2px solid currentColor;background:transparent;color:inherit;font:inherit;padding:5px 8px;border-radius:var(--btn-rad)}
 </style>
 
 
-<main class="wrap">
-  <header class="win">
+<main class="app" id="app">
+  <header class="win hdr">
     <div class="bar b-head">
       <span class="ib" aria-hidden="true"><svg viewBox="-1.1 -1.1 2.2 2.2" width="20" height="20" id="mark"></svg></span>
       <h1>Starglyph Orchestra</h1>
       <button class="ib" id="shelfBtn" aria-label="Open the shelf"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M0 1h2v7H0zM3 0h2v8H3zM6 2h2v6H6z" fill="currentColor"/></svg></button>
       <button class="ib" id="skinBtn" aria-label="Change the look"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M0 0h3v3H0zM5 0h3v3H5zM0 5h3v3H0zM5 5h3v3H5z" fill="currentColor"/></svg></button>
+      <button class="ib inst" id="installBtn" aria-label="Install the app" hidden><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M3 0h2v4h2v1H6v1H5v1H3V6H2V5H1V4h2zM0 7h8v1H0z" fill="currentColor"/></svg></button>
       <button class="ib" id="info" aria-label="About">?</button>
     </div>
   </header>
@@ -432,15 +533,28 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
     <div class="lrow"><span id="status" class="dim">PRESS PLAY</span><span class="dim" id="liveCount"></span></div>
   </section>
 
-  <section class="win" aria-label="Score">
+  <section class="win score" aria-label="Score">
     <div class="bar b-score"><h2 id="scoreT">Score</h2></div>
     <div class="dither"></div>
-    <canvas id="tape" tabindex="0" role="textbox" aria-label="Score. Type starglyphs with the keys below or your keyboard."></canvas>
-    <div class="kb" id="kb" aria-label="Starglyph keyboard"></div>
+    <div class="strip" id="strip">
+      <button class="pb chopen" id="chOpen" type="button" aria-label="Channel settings"><span id="chOpenName">Cello</span><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 1h3V0h1v3H3V2H0zM5 1h3v1H5zM0 5h1V4h1v3H1V6H0zM3 5h5v1H3z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="tapewrap" id="tapeWrap">
+      <canvas id="tape" tabindex="0" role="textbox" aria-label="Score. Type starglyphs with the keys below or your keyboard."></canvas>
+    </div>
+    <div class="kbar" id="kbar" role="toolbar" aria-label="Keyboard options">
+      <button class="kt" id="kHints" type="button" aria-pressed="true" title="Show the letter on each key">ABC</button>
+      <button class="kt" id="kHear" type="button" aria-pressed="true" title="Hear each glyph as you type it"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 3h2l2-2h1v6H4L2 5H0zM6 2h1v4H6z" fill="currentColor"/></svg>Hear</button>
+      <span class="kgap"></span>
+      <button class="kt" id="kLeft" type="button" aria-label="Move the cursor left"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M4 1h1v6H4V6H3V5H2V3h1V2h1z" fill="currentColor"/></svg></button>
+      <button class="kt" id="kRight" type="button" aria-label="Move the cursor right"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M3 1h1v1h1v1h1v2H5v1H4v1H3z" fill="currentColor"/></svg></button>
+      <button class="kt" id="kHide" type="button" aria-pressed="false" aria-label="Hide the keyboard"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" class="kdn"><path d="M1 2h1v1h1v1h2V3h1V2h1v1H6v1H5v1H3V4H2V3H1z" fill="currentColor"/></svg><span>Keys</span></button>
+    </div>
+    <div class="kb hints" id="kb" aria-label="Starglyph keyboard"></div>
   </section>
 
-  <section class="win" aria-label="Channel">
-    <div class="bar chbar"><h2 id="chT">Channel 1</h2></div>
+  <section class="win chan" id="chanPanel" aria-label="Channel">
+    <div class="bar chbar"><h2 id="chT">Channel 1</h2><button class="ib chclose" id="chClose" type="button" aria-label="Close channel settings">&times;</button></div>
     <div class="dither"></div>
     <div class="body">
       <div class="chs" id="grid" role="tablist" aria-label="Channels"></div>
@@ -461,6 +575,9 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
   </section>
 
 </main>
+<div class="scrim" id="chanScrim"></div>
+<div class="kpop" id="kpop" aria-hidden="true"><canvas width="17" height="17"></canvas><b></b></div>
+<div class="toast" id="appToast" role="status" aria-live="polite"></div>
 
 <nav class="dock" aria-label="Transport">
   <div class="in">
@@ -546,12 +663,17 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
     <p>Each channel reads its glyphs one of two ways. Path plays the whole path of every glyph, and a word's letters run together as simultaneous lines. Tone plays one note per glyph, the average pitch of its whole path, so a melody can be spelled note by note. In Tone, glyphs typed together sound as a chord, each word lasts a beat, a comma holds it a beat longer, a dot rests a beat and the bar mark rests a bar.</p>
     <h3>Your shelf</h3>
     <p>Every piece is a book on the shelf, saved in this browser on this device a moment after every change, with no account. Back up saves the whole shelf to a file and Restore reads it back, which is how to move work to another device or keep it safe before clearing your browser.</p>
+    <h3>The keyboard</h3>
+    <p>Each key fires the moment you touch it and shows its glyph large above your finger. With Hear on, every glyph sounds on the channel's instrument as you type it. ABC puts the matching letter in each key's corner, so your own keyboard works the same way. Shift gives one capital glyph, which sounds an octave higher; tap it twice to lock capitals. Delete repeats while held, the arrows move the cursor, and Keys folds the keyboard away when you want more room for the score.</p>
     <h3>Rhythm</h3>
-    <p>The bottom row of keys shapes the rhythm. The wide key joins words with no gap. The comma rests a beat. The dot and the bar each rest a bar. Shift switches to the capital glyphs, which sound an octave higher.</p>
+    <p>The bottom row shapes the rhythm. Next word starts a new word. Hold makes the last word last a beat longer. Rest is a beat of silence and Bar rests a whole bar.</p>
     <h3>The sounds</h3>
     <p>Everything marked REC is a real player, recorded by the Philharmonia Orchestra. Each note plays a
     whole recording, picked for its length and loudness, and every instrument stays in its own range.
     Sounds marked SYN are synthesised in the browser.</p>
+    <h3>Use it as an app</h3>
+    <p>Starglyph Orchestra installs like an app. In Chrome or Edge, use the install button at the top or Install in the browser menu. On an iPhone or iPad, tap Share in Safari, then Add to Home Screen. Once it has loaded, it opens without a connection, along with every instrument you have played.</p>
+    <div class="offrow"><button class="pb" id="offlineBtn" type="button">Keep all sounds offline (21 MB)</button></div>
     <h3>Why it never clashes</h3>
     <p>Five pitches from one pentatonic set have no semitones between them, so any number of channels
     can play at once and stay consonant.</p>
@@ -2235,6 +2357,7 @@ function drawTape(hot){
     else if (c.ch === '|'){ for (var yy = 2; yy <= 14; yy++) px(img, L.W, c.x + 3, c.y + yy, col); }
   });
   if (cursor >= tr.text.length){ caretX = L.endX; caretY = L.endY; }
+  L.caretY = caretY;
   if (((Date.now() / 530) | 0) % 2 === 0)
     for (var yy2 = 0; yy2 < CELL; yy2++){ px(img, L.W, caretX - 1, caretY + yy2, C3); px(img, L.W, caretX, caretY + yy2, C3); }
   tctx.putImageData(img, 0, 0);
@@ -2255,15 +2378,23 @@ function textChanged(){ rebuild(); refreshStatus(); }
 function typeIn(s){
   var tr = tracks[sel];
   tr.text = tr.text.slice(0, cursor) + s + tr.text.slice(cursor);
-  cursor += s.length; textChanged();
+  cursor += s.length; textChanged(); caretIntoView();
 }
 function backspace(){
   var tr = tracks[sel];
   if (cursor <= 0) return;
   tr.text = tr.text.slice(0, cursor - 1) + tr.text.slice(cursor);
-  cursor--; textChanged();
+  cursor--; textChanged(); caretIntoView();
 }
 var KB_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], kbGlyphs = [];
+/* The glyph keyboard. Keys fire on touch-down, a bubble shows the glyph large
+   while the finger is on it, and each glyph sounds on the channel's own
+   instrument as it is typed. Shift gives one capital; tap it twice to lock.
+   Delete repeats while held. ABC puts the letter in each key's corner.     */
+var capsLock = false, lastShift = 0;
+var kbPrefs = { hints:true, hear:true, hidden:false };
+try { var kp = JSON.parse(localStorage.getItem('sg-kb') || 'null'); if (kp) for (var kk in kbPrefs) if (kk in kp) kbPrefs[kk] = !!kp[kk]; } catch(e){}
+function saveKbPrefs(){ try { localStorage.setItem('sg-kb', JSON.stringify(kbPrefs)); } catch(e){} }
 var ICON = {
   shift:'<svg viewBox="0 0 11 11"><path d="M5 1h1v1h1v1h1v1h1v1H7v4H4V5H2V4h1V3h1V2h1z" fill="currentColor"/></svg>',
   del:'<svg viewBox="0 0 11 11"><path d="M3 2h7v7H3V8H2V7H1V4h1V3h1zM5 4v1h1v1H5v1h1V6h1v1h1V6H7V5h1V4H7v1H6V4z" fill="currentColor" fill-rule="evenodd"/></svg>',
@@ -2272,12 +2403,22 @@ var ICON = {
   '.':'<svg viewBox="0 0 11 11"><path d="M4 6h3v3H4z" fill="currentColor"/></svg>',
   '|':'<svg viewBox="0 0 11 11"><path d="M5 1h1v9H5z" fill="currentColor"/></svg>'
 };
-function keyBtn(cls, html, label, fn){
+function buzz(){ try { if (navigator.vibrate) navigator.vibrate(7); } catch(e){} }
+/* a key that acts on touch-down; with repeat, it keeps acting while held */
+function keyBtn(cls, html, label, fn, repeat){
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'gk ' + cls; b.tabIndex = -1;
   b.innerHTML = html; b.setAttribute('aria-label', label);
-  b.addEventListener('pointerdown', function(e){ e.preventDefault(); });
-  b.addEventListener('click', fn);
+  var t1 = 0, t2 = 0;
+  function up(){ clearTimeout(t1); clearInterval(t2); b.classList.remove('down'); hidePop(); }
+  b.addEventListener('pointerdown', function(e){
+    if (e.button > 0) return;
+    e.preventDefault(); b.classList.add('down'); buzz(); fn.call(b, e);
+    if (repeat) t1 = setTimeout(function(){ t2 = setInterval(function(){ fn.call(b, e); }, 70); }, 420);
+    try { b.setPointerCapture(e.pointerId); } catch(_){}
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(ev){ b.addEventListener(ev, up); });
+  b.addEventListener('click', function(e){ if (e.detail === 0) fn.call(b, e); });   /* keyboard activation */
   return b;
 }
 function drawKeyGlyph(cv, ch){
@@ -2285,33 +2426,129 @@ function drawKeyGlyph(cv, ch){
   drawGlyph(img, 17, 0, 0, glyphSegs(ch), null, false);
   cv.getContext('2d').putImageData(img, 0, 0);
 }
+var kpop = $('kpop');
+function showPop(b, ch){
+  drawKeyGlyph(kpop.querySelector('canvas'), ch);
+  kpop.querySelector('b').textContent = ch;
+  kpop.classList.add('on');
+  var r = b.getBoundingClientRect(), pw = kpop.offsetWidth, ph = kpop.offsetHeight;
+  var x = Math.max(6, Math.min(innerWidth - pw - 6, r.left + r.width / 2 - pw / 2));
+  kpop.style.left = x + 'px'; kpop.style.top = Math.max(6, r.top - ph - 8) + 'px';
+}
+function hidePop(){ kpop.classList.remove('on'); }
+function refreshShift(){
+  var sh = $('kb').querySelector('.shift');
+  if (sh){ sh.classList.toggle('on', caps && !capsLock); sh.classList.toggle('lock', capsLock);
+    sh.setAttribute('aria-pressed', caps ? 'true' : 'false');
+    sh.setAttribute('aria-label', capsLock ? 'Capitals locked' : (caps ? 'Next glyph capital' : 'Capitals')); }
+  $('kb').classList.toggle('caps', caps);
+  paintKeys();
+}
+function pressGlyph(ch){
+  var c = caps ? ch.toUpperCase() : ch;
+  typeIn(c); audition(c);
+  if (caps && !capsLock){ caps = false; refreshShift(); }
+}
 function buildKeyboard(){
   var kb = $('kb');
   KB_ROWS.forEach(function(r, ri){
     var row = document.createElement('div'); row.className = 'kr';
-    if (ri === 2) row.appendChild(keyBtn('wide', ICON.shift, 'Capitals', function(){
-      caps = !caps; this.classList.toggle('on', caps); $('kb').classList.toggle('caps', caps); this.setAttribute('aria-pressed', caps ? 'true' : 'false'); paintKeys(); }));
+    if (ri === 2) row.appendChild(keyBtn('wide shift', ICON.shift, 'Capitals', function(){
+      var now = Date.now();
+      if (capsLock){ capsLock = false; caps = false; }
+      else if (caps && now - lastShift < 380){ capsLock = true; }
+      else caps = !caps;
+      lastShift = now; refreshShift();
+    }));
     r.split('').forEach(function(ch){
-      var b = keyBtn('', '<canvas width="17" height="17"></canvas>', '', function(){ typeIn(caps ? ch.toUpperCase() : ch); });
+      var b = keyBtn('', '<canvas width="17" height="17"></canvas><i></i>', '', function(){
+        pressGlyph(ch); showPop(b, caps ? ch.toUpperCase() : (capsLock ? ch.toUpperCase() : ch));
+      });
       b.dataset.ch = ch; kbGlyphs.push(b); row.appendChild(b);
     });
-    if (ri === 2) row.appendChild(keyBtn('wide', ICON.del, 'Delete', backspace));
+    if (ri === 2) row.appendChild(keyBtn('wide', ICON.del, 'Delete', backspace, true));
     kb.appendChild(row);
   });
   var last = document.createElement('div'); last.className = 'kr';
-  last.appendChild(keyBtn('mark', ICON[','], 'Rest one beat', function(){ typeIn(','); }));
-  last.appendChild(keyBtn('space', ICON.space, 'Space', function(){ typeIn(' '); }));
-  last.appendChild(keyBtn('mark', ICON['.'], 'Rest one bar', function(){ typeIn('.'); }));
-  last.appendChild(keyBtn('mark', ICON['|'], 'End word and rest a bar', function(){ typeIn('|'); }));
+  last.appendChild(keyBtn('mark', ICON[','] + '<b>hold</b>', 'Hold one beat longer', function(){ typeIn(','); }));
+  last.appendChild(keyBtn('space', ICON.space + '<b>next word</b>', 'Space: start the next word', function(){ typeIn(' '); }));
+  last.appendChild(keyBtn('mark', ICON['.'] + '<b>rest</b>', 'Rest one beat', function(){ typeIn('.'); }));
+  last.appendChild(keyBtn('mark', ICON['|'] + '<b>bar</b>', 'Rest a bar', function(){ typeIn('|'); }));
   kb.appendChild(last);
-  paintKeys();
+  refreshShift();
 }
 function paintKeys(){
   kbGlyphs.forEach(function(b){
     var ch = caps ? b.dataset.ch.toUpperCase() : b.dataset.ch;
     drawKeyGlyph(b.querySelector('canvas'), ch);
+    b.querySelector('i').textContent = ch;
     b.setAttribute('aria-label', 'Starglyph ' + ch);
   });
+}
+/* keyboard bar: letter hints, hear as you type, cursor, hide */
+function applyKbPrefs(){
+  $('kb').classList.toggle('hints', kbPrefs.hints); $('kHints').setAttribute('aria-pressed', kbPrefs.hints ? 'true' : 'false');
+  $('kHear').setAttribute('aria-pressed', kbPrefs.hear ? 'true' : 'false');
+  $('kb').classList.toggle('off', kbPrefs.hidden); $('kHide').setAttribute('aria-pressed', kbPrefs.hidden ? 'true' : 'false');
+  $('kHide').setAttribute('aria-label', kbPrefs.hidden ? 'Show the keyboard' : 'Hide the keyboard');
+  ['kHints', 'kHear', 'kLeft', 'kRight'].forEach(function(id){ $(id).hidden = kbPrefs.hidden; });
+  document.body.classList.toggle('kbon', !kbPrefs.hidden);
+  setTimeout(layoutTape, 0);
+}
+$('kHints').addEventListener('click', function(){ kbPrefs.hints = !kbPrefs.hints; saveKbPrefs(); applyKbPrefs(); });
+$('kHear').addEventListener('click', function(){ kbPrefs.hear = !kbPrefs.hear; saveKbPrefs(); applyKbPrefs(); });
+$('kHide').addEventListener('click', function(){ kbPrefs.hidden = !kbPrefs.hidden; saveKbPrefs(); applyKbPrefs(); });
+function moveCursor(d){ cursor = Math.max(0, Math.min(tracks[sel].text.length, cursor + d)); drawTape(lastHot); caretIntoView(); }
+[['kLeft', -1], ['kRight', 1]].forEach(function(p){
+  var b = $(p[0]), t1 = 0, t2 = 0;
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); moveCursor(p[1]); t1 = setTimeout(function(){ t2 = setInterval(function(){ moveCursor(p[1]); }, 80); }, 400); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, function(){ clearTimeout(t1); clearInterval(t2); }); });
+  b.addEventListener('click', function(e){ if (e.detail === 0) moveCursor(p[1]); });
+});
+/* keep the cursor in view inside the scrolling score */
+function caretIntoView(){
+  var L = tapeLayout, w = $('tapeWrap');
+  if (!L || L.caretY == null) return;
+  var top = L.caretY * L.scale - 6, bot = (L.caretY + CELL) * L.scale + 6;
+  if (top < w.scrollTop) w.scrollTop = top;
+  else if (bot > w.scrollTop + w.clientHeight) w.scrollTop = bot - w.clientHeight;
+}
+/* hear a glyph as it is typed, on the selected channel's sound */
+var audPrev = null;
+function audition(ch){
+  if (!kbPrefs.hear || playing || starting || !/[A-Za-z]/.test(ch)) return;
+  var tr = tracks[sel]; if (!tr) return;
+  var def = INSTR[tr.inst]; if (!def) return;
+  try { initAudio(); applyMix(); } catch(e){ return; }
+  var key = spriteKey(def);
+  function run(){
+    if (playing || starting) return;
+    var sc = tr.mode === 'tone' ? buildTrackTone(ch, beatsPerBar) : buildTrack(ch, beatsPerBar, spread);
+    if (!sc || !sc.notes.length) return;
+    var now = ac.currentTime, t0 = now + .02, legato = legatoV / 100;
+    var step = beatDur() / tr.rate, span = sc.beats * step;
+    if (span > 1.6) step *= 1.6 / span;
+    if (audPrev){ var pg = audPrev; try { pg.gain.cancelScheduledValues(now); pg.gain.setValueAtTime(pg.gain.value, now); pg.gain.linearRampToValueAtTime(.0001, now + .08); } catch(e){}
+      setTimeout(function(){ try { pg.disconnect(); } catch(e){} }, 400); }
+    var g = ac.createGain(); g.gain.value = tr.vol;
+    var pn = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    if (pn.pan) pn.pan.value = tr.pan;
+    g.connect(pn); pn.connect(dryG); pn.connect(wetG); audPrev = g;
+    if (def.perc || def.kit){
+      sc.notes.forEach(function(n){
+        var when = t0 + n.t * step, tune = Math.pow(2, (tr.oct * 3 + n.oct * 2) / 12);
+        if (def.kit) playKitSample(def, n.axis, when, n.dur * step, .85, tune, g, n.oct, Math.pow(2, tr.oct * 3 / 12));
+        else playDrum(def.perc, n.axis, when, n.dur * step, .85, tune, g);
+      });
+    } else sc.phrases.forEach(function(ph){
+      var seq = ph.map(function(n){
+        return { when:t0 + n.t * step, dur:n.dur * step * .98,
+                 freq:C4 * Math.pow(2, (SEMI[n.axis] + tr.oct * 12 + 12 * n.oct + (n.upper ? 12 : 0)) / 12), vel:.85, art:n.art };
+      });
+      if (def.smp) playLine(def, seq, legato, g, {}); else playPhrase(def, seq, legato, g);
+    });
+  }
+  if (key && !smpBuf[key]) loadSprite(key).then(run, function(){}); else run();
 }
 
 /* ============================================================ dot matrix
@@ -2416,7 +2653,7 @@ function paintChannels(){
 var SB = {};
 function syncPanel(){
   var tr = tracks[sel], d = INSTR[tr.inst];
-  $('soundName').textContent = d.n;
+  $('soundName').textContent = d.n; $('chOpenName').textContent = (sel + 1) + ' ' + d.n;
   $('soundKind').textContent = d.rec ? 'REC' : 'SYN'; $('soundKind').classList.toggle('syn', !d.rec);
   $('scoreT').textContent = (typeof bookTitle === 'function' ? bookTitle() + '  ·  ' : '') + 'ch ' + (sel + 1);
   $('mixCh').textContent = 'Channel ' + (sel + 1);
@@ -2596,6 +2833,14 @@ function paint(){
       }
     });
     lastHot = any ? hot : {};
+    if (any && performance.now() - followT > 450){
+      followT = performance.now();
+      var L = tapeLayout, w = $('tapeWrap'), hc = L && L.cells.filter(function(c){ return c.segs && hot[c.gi]; })[0];
+      if (hc && w.scrollHeight > w.clientHeight + 4){
+        var top = hc.y * L.scale, bot = (hc.y + CELL) * L.scale;
+        if (top < w.scrollTop || bot > w.scrollTop + w.clientHeight) w.scrollTo({ top:Math.max(0, top - w.clientHeight * .3), behavior:'smooth' });
+      }
+    }
     if (sb > 0 && looping) $('needle').style.left = (frac * 100) + '%';
     showBars(bb);
   });
@@ -2673,14 +2918,14 @@ document.addEventListener('keydown', function(e){
   }
   if (onCtl && (e.key === ' ' || e.key.indexOf('Arrow') === 0)) return;
   if (/^[A-Za-z]$/.test(e.key) || e.key === ' ' || e.key === ',' || e.key === '.' || e.key === '|'){
-    e.preventDefault(); typeIn(e.key);
+    e.preventDefault(); typeIn(e.key); audition(e.key);
   } else if (e.key === 'Backspace'){ e.preventDefault(); backspace(); }
   else if (e.key === 'Delete'){
     e.preventDefault(); var tr = tracks[sel];
     if (cursor < tr.text.length){ tr.text = tr.text.slice(0, cursor) + tr.text.slice(cursor + 1); textChanged(); }
   }
-  else if (e.key === 'ArrowLeft'){ e.preventDefault(); cursor = Math.max(0, cursor - 1); drawTape(lastHot); }
-  else if (e.key === 'ArrowRight'){ e.preventDefault(); cursor = Math.min(tracks[sel].text.length, cursor + 1); drawTape(lastHot); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); moveCursor(-1); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); moveCursor(1); }
   else if (e.key === 'Home'){ cursor = 0; drawTape(lastHot); }
   else if (e.key === 'End'){ cursor = tracks[sel].text.length; drawTape(lastHot); }
 });
@@ -3026,7 +3271,7 @@ function applySkin(id, save){
     tr.btn.style.setProperty('--chl', softTint(CHC[i]));
   });
   var mk = $('mark').querySelector('polyline'); if (mk) mk.setAttribute('stroke', G3);
-  tintSel(); seg7(String(bpm)); paintKeys(); layoutTape();
+  tintSel(); seg7(String(bpm)); paintKeys(); layoutTape(); if (typeof syncThemeColor === 'function') syncThemeColor();
   $('skins').querySelectorAll('.sk').forEach(function(b){
     var on = b.dataset.s === skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   if (save){ try { localStorage.setItem('sg-skin', skin); } catch(e){} }
@@ -3867,7 +4112,77 @@ function shelfInit(){
 
 /* ============================================================ start */
 buildLib();
-buildKeyboard();
+buildKeyboard(); applyKbPrefs();
+/* ============================================================ app shell
+   Small screens: the channel chips sit above the score and the rest of the
+   channel opens as a sheet. Wide screens: everything stays in its panel.   */
+var followT = 0, wideMQ = window.matchMedia('(min-width:900px)');
+function placeGrid(){
+  var g = $('grid');
+  if (wideMQ.matches){ var body = $('chanPanel').querySelector('.body'); if (g.parentNode !== body) body.insertBefore(g, body.firstChild); closeChan(); }
+  else if (g.parentNode !== $('strip')) $('strip').insertBefore(g, $('chOpen'));
+  setTimeout(layoutTape, 0);
+}
+function openChan(){ if (wideMQ.matches) return; $('chanPanel').classList.add('open'); $('chanScrim').classList.add('on'); }
+function closeChan(){ $('chanPanel').classList.remove('open'); $('chanScrim').classList.remove('on'); }
+$('chOpen').addEventListener('click', openChan);
+$('chClose').addEventListener('click', closeChan);
+$('chanScrim').addEventListener('click', closeChan);
+if (wideMQ.addEventListener) wideMQ.addEventListener('change', placeGrid); else wideMQ.addListener(placeGrid);
+placeGrid();
+var toastT = 0;
+function toast(msg, action, fn){
+  var t = $('appToast'); t.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
+  if (action){ var b = document.createElement('button'); b.type = 'button'; b.textContent = action; b.addEventListener('click', function(){ t.classList.remove('on'); fn(); }); t.appendChild(b); }
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, action ? 9000 : 2600);
+}
+/* ============================================================ web app
+   Installable, and works offline once loaded: the service worker keeps the
+   page, its fonts, and every instrument that has been played. "Keep all
+   sounds offline" in About fetches the rest in one go.                    */
+var installEvt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+$('installBtn').addEventListener('click', function(){
+  if (!installEvt) return;
+  installEvt.prompt();
+  installEvt.userChoice.then(function(){ installEvt = null; $('installBtn').hidden = true; }).catch(function(){});
+});
+window.addEventListener('appinstalled', function(){ $('installBtn').hidden = true; toast('Installed. Find Starglyphs with your apps.'); });
+var swReg = null;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  try {
+    navigator.serviceWorker.register('sw.js').then(function(r){
+      swReg = r;
+      r.addEventListener('updatefound', function(){
+        var nw = r.installing; if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('A new version is ready', 'Reload', function(){ location.reload(); });
+        });
+      });
+    }).catch(function(){});
+    navigator.serviceWorker.addEventListener('message', function(e){
+      var d = e.data || {};
+      if (d.type === 'cache-progress'){ var b = $('offlineBtn'); if (b) b.textContent = 'Saving sounds ' + d.done + ' of ' + d.total; }
+      if (d.type === 'cache-done'){ var b2 = $('offlineBtn'); if (b2){ b2.textContent = d.failed ? 'Some sounds failed. Try again' : 'All sounds kept offline'; b2.disabled = false; } }
+    });
+  } catch(e){}
+}
+var offBtn = $('offlineBtn');
+if (offBtn){
+  if (!('serviceWorker' in navigator)) offBtn.closest('.offrow').hidden = true;
+  offBtn.addEventListener('click', function(){
+    if (!navigator.serviceWorker.controller){ offBtn.textContent = 'Reload once, then try again'; return; }
+    offBtn.disabled = true; offBtn.textContent = 'Saving sounds';
+    navigator.serviceWorker.controller.postMessage({ type:'cache-all' });
+  });
+}
+/* the browser bar takes the look's colour */
+function syncThemeColor(){
+  var m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+  var c = getComputedStyle(document.documentElement).getPropertyValue('--b-head').trim() || getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+  if (c) m.setAttribute('content', c);
+}
+syncThemeColor();
 buildSkins();
 (function(){ var s = null; try { s = localStorage.getItem('sg-skin'); } catch(e){} applySkin(s || 'gameboy', false); })();
 seg7(String(bpm));
