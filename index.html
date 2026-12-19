@@ -4645,27 +4645,111 @@ function applyMix(){
   if (wetG) wetG.gain.value = echoV / 100;
 }
 function ready(tr){ var k = spriteKey(INSTR[tr.inst]); return !k || !!smpBuf[k]; }
+/* Live changes. Each channel keeps its own clock while it plays: 'origin' is
+   when its beat 0 fell and 'step' the length of one of its beats. A melodic
+   line is queued as a whole phrase, so once queued it cannot follow a
+   change by itself. So every scheduling pass compares each channel with
+   what it was queued from: its text, mode, sound, octave, speed, the bar,
+   the tempo and the key. When any of these has changed, that channel's
+   queued notes fade out in 40 ms, its clock is re-anchored at that moment
+   so the beat carries on in step, and it is queued again from the next
+   note in the new score, halfway through a phrase if need be. Level and
+   side change live and need none of this. A channel switched off goes
+   quiet at once; one switched on joins on the beat.                    */
+function chStep(tr){ return beatDur() / tr.rate; }
+function chSig(tr){ return [tr.text, tr.mode, tr.inst, tr.oct, tr.rate, beatsPerBar, tr.mode === 'path' ? spread : 0, bpm, modV].join('\u0001'); }
+function chRebase(tr){
+  if (tr.origin == null){ tr.origin = startTime; tr.step = chStep(tr); tr.until = startTime; }
+}
+function chDrop(tr, at){
+  var now = ac.currentTime, g = tr.gain, p = tr.panner;
+  if (!g) return;
+  try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(.0001, at || now + .04); } catch(e){}
+  setTimeout(function(){ try { g.disconnect(); p.disconnect(); } catch(e){} }, 400);
+  tr.gain = null; tr.panner = null;
+}
+function chRepoint(tr){
+  if (!tr.score || tr.origin == null) return;
+  var def = INSTR[tr.inst], perc = def.perc || def.kit, list = perc ? tr.score.notes : tr.score.phrases;
+  var sb = tr.score.beats, b = Math.max(0, (tr.until - tr.origin) / tr.step);
+  tr.part = 0;
+  if (!(sb > 0) || (!looping && b >= sb)){ tr.cyc = 0; tr.ptr = list.length; return; }
+  var cyc = looping ? Math.floor(b / sb + 1e-9) : 0, w = b - cyc * sb, i = 0;
+  if (perc){
+    while (i < list.length && list[i].t < w - 1e-6) i++;
+  } else {
+    /* the first phrase still to come, or the rest of the one under way */
+    while (i < list.length){
+      var ph = list[i], end = ph[ph.length - 1].t + ph[ph.length - 1].dur;
+      if (ph[0].t >= w - 1e-6) break;
+      if (end > w + 1e-6){
+        var k = 0; while (k < ph.length && ph[k].t < w - 1e-6) k++;
+        if (k < ph.length){ tr.part = k; break; }
+      }
+      i++;
+    }
+  }
+  tr.cyc = cyc; tr.ptr = i;
+}
+/* one clock for the whole piece: beat 0 at gOrigin, gBeat seconds a beat.
+   a channel at speed r is r times as fast, plus its own offset 'off' in its
+   beats, which keeps it in place when its speed changes mid-play       */
+var gOrigin = 0, gBeat = .5, gBpm = 0;
+function chClock(tr, at){
+  if (tr.off == null){ tr.off = 0; tr.lastRate = tr.rate; }
+  if (tr.lastRate !== tr.rate){
+    var B = (at - gOrigin) / gBeat;
+    tr.off = tr.lastRate * B + tr.off - tr.rate * B; tr.lastRate = tr.rate;
+  }
+  tr.step = gBeat / tr.rate; tr.origin = gOrigin - tr.off * tr.step;
+}
+function chRestart(tr){
+  var now = ac.currentTime, at = now + .04;
+  chDrop(tr, at);
+  makeChain(tr);
+  chClock(tr, at);
+  tr.until = Math.max(at, startTime); tr.busy = {};
+  chRepoint(tr);
+}
 function schedule(){
   if (!playing) return;
-  var ahead = ac.currentTime + (document.hidden ? 3.5 : .3), allDone = true;
+  var now = ac.currentTime, ahead = now + (document.hidden ? 3.5 : .3), allDone = true, endAt = 0;
+  if (bpm !== gBpm){
+    /* a new tempo: the beat we are on stays where it is, the rest follows */
+    var at = now + .04, B = (at - gOrigin) / gBeat;
+    gBeat = beatDur(); gOrigin = at - B * gBeat; gBpm = bpm;
+  }
   tracks.forEach(function(tr){
-    if (!tr.score || !tr.gain || !ready(tr)) return;
+    if (!tr.score){ if (tr.gain) chDrop(tr); return; }
+    var sig = chSig(tr);
+    if (!tr.gain || sig !== tr.sig){ chRestart(tr); tr.sig = sig; }
+    if (!ready(tr)){
+      /* a sound picked while playing loads now and joins when it is ready */
+      var k = spriteKey(INSTR[tr.inst]);
+      if (k && !tr.loading){ tr.loading = k; loadSprite(k).then(function(){ tr.loading = null; if (playing){ tr.until = Math.max(tr.until, ac.currentTime + .02); chRepoint(tr); } }, function(){ tr.loading = null; }); }
+      allDone = false; return;
+    }
     if (!(tr.score.beats > 0)) return;
     queueTrack(tr, ahead, 500, looping);
     var list = (INSTR[tr.inst].perc || INSTR[tr.inst].kit) ? tr.score.notes : tr.score.phrases;
     if (looping || tr.ptr < list.length) allDone = false;
+    endAt = Math.max(endAt, tr.origin + tr.score.beats * tr.step);
   });
-  if (allDone && ac.currentTime - startTime > longest + 1.2) stopAll();
+  if (allDone && now > endAt + 1.2) stopAll();
 }
 /* queue a channel's notes that start before 'ahead' (seconds on the audio clock) */
 function queueTrack(tr, ahead, maxItems, loop){
     var bd = beatDur(), legato = legatoV / 100;
-    var def = INSTR[tr.inst], sb = tr.score.beats, step = bd / tr.rate, guard = 0;
+    chRebase(tr);
+    var def = INSTR[tr.inst], sb = tr.score.beats, step = tr.step, guard = 0, base = tr.origin;
     var perc = def.perc || def.kit, list = perc ? tr.score.notes : tr.score.phrases;
+    tr.until = Math.max(tr.until, Math.min(ahead, 1e9));
     while (guard++ < maxItems){
       if (tr.ptr >= list.length){ if (!loop) break; tr.cyc++; tr.ptr = 0; continue; }
-      var item = list[tr.ptr], head = perc ? item : item[0];
-      var when = startTime + (head.t + tr.cyc * sb) * step;
+      var item = list[tr.ptr];
+      if (!perc && tr.part){ item = item.slice(tr.part); tr.part = 0; }
+      var head = perc ? item : item[0];
+      var when = base + (head.t + tr.cyc * sb) * step;
       if (when > ahead) break;
       if (perc){
         var v = item.art === 'hard' ? 1 : (item.art === 'start' ? .88 : .7);
@@ -4674,7 +4758,7 @@ function queueTrack(tr, ahead, maxItems, loop){
         else playDrum(def.perc, item.axis, when, item.dur * step, v, tune, tr.gain);
       } else {
         var seq = item.map(function(n){
-          return { when:startTime + (n.t + tr.cyc * sb) * step, dur:n.dur * step * .98,
+          return { when:base + (n.t + tr.cyc * sb) * step, dur:n.dur * step * .98,
                    freq:C4 * Math.pow(2, (SEMI[n.axis] + tr.oct * 12 + 12 * n.oct + (n.upper ? 12 : 0) + modV) / 12),
                    vel:n.art === 'hard' ? 1 : (n.art === 'start' ? .9 : .72), art:n.art };
         });
@@ -4688,11 +4772,19 @@ function paint(){
   var lsOn = typeof LS !== 'undefined' && LS.on && LS.follow;
   if (!playing && !lsOn) return;
   var elapsed = lsOn ? $('lsAudio').currentTime - .15 : ac.currentTime - startTime, bd = beatDur();
-  $('needle').style.left = (clamp(elapsed / longest, 0, 1) * 100) + '%';
-  $('app').style.setProperty('--prog', clamp(elapsed / longest, 0, 1).toFixed(4));
+  /* where each channel is, in its own beats */
+  function beatsOf(tr){
+    if (!lsOn && tr.origin != null) return Math.max(0, (ac.currentTime - tr.origin) / tr.step);
+    return Math.max(0, elapsed / (bd / tr.rate));
+  }
+  var gp = clamp(elapsed / longest, 0, 1), lt = null;
+  tracks.forEach(function(tr){ if (tr.score && tr.score.beats > 0 && (!lt || trackSeconds(tr) > trackSeconds(lt))) lt = tr; });
+  if (lt) gp = clamp(beatsOf(lt) / lt.score.beats, 0, 1);
+  $('needle').style.left = (gp * 100) + '%';
+  $('app').style.setProperty('--prog', gp.toFixed(4));
   tracks.forEach(function(tr, ti){
     if (!tr.score) return;
-    var sb = tr.score.beats, step = bd / tr.rate, b = Math.max(0, elapsed / step);
+    var sb = tr.score.beats, b = beatsOf(tr);
     var frac = sb > 0 ? (looping ? (b % sb) / sb : clamp(b / sb, 0, 1)) : 0;
     tr.prog.style.width = (frac * 100) + '%';
     if (ti !== sel) return;
@@ -4730,8 +4822,10 @@ function play(){
   Promise.all(Object.keys(keys).map(function(k){ return loadSprite(k).catch(function(){}); })).then(function(){
     if (!starting) return;
     starting = false; playing = true;
-    tracks.forEach(function(tr){ tr.ptr = 0; tr.cyc = 0; tr.busy = {}; if (tr.score) makeChain(tr); });
     startTime = ac.currentTime + .2;
+    gOrigin = startTime; gBeat = beatDur(); gBpm = bpm;
+    tracks.forEach(function(tr){ tr.ptr = 0; tr.cyc = 0; tr.part = 0; tr.busy = {}; tr.origin = null; tr.off = null; tr.loading = null;
+      if (tr.score){ makeChain(tr); tr.sig = chSig(tr); chClock(tr, startTime); tr.until = startTime; } });
     refreshStatus();
     schedule(); schedTimer = setInterval(schedule, 45);
     rafId = requestAnimationFrame(paint);
@@ -4882,7 +4976,7 @@ function renderBook(onProg, piece){
     wetG.connect(rv); rv.connect(comp);
     startTime = .15;
     tracks.forEach(function(tr){
-      tr.ptr = 0; tr.cyc = 0; tr.busy = {};
+      tr.ptr = 0; tr.cyc = 0; tr.part = 0; tr.busy = {}; tr.origin = null;
       if (!tr.score) return;
       makeChain(tr);
       if (tr.score.beats > 0 && ready(tr)) queueTrack(tr, Infinity, 1e6, false);

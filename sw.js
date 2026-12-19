@@ -2,7 +2,7 @@
    The page and its small files: network first, so updates arrive at once,
    with the cached copy when offline. Instrument recordings: cached the first
    time they are played, then served from the cache. Fonts: cached too.     */
-const VERSION = '7672bdb743';
+const VERSION = 'a62f0b1032';
 const CORE = 'sgo-core-' + VERSION, SOUNDS = 'sgo-sounds-v1', FONTS = 'sgo-fonts-v1';
 const CORE_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const ALL_SOUNDS = ["balafon.mp3", "banjo.mp3", "bassclar.mp3", "bassoon.mp3", "cello.mp3", "clarinet.mp3", "contrabass.mp3", "contrabsn.mp3", "coranglais.mp3", "dantranh.mp3", "flute.mp3", "glock.mp3", "guitar.mp3", "handchimes.mp3", "harmonica.mp3", "harp.mp3", "harpsi.mp3", "horn.mp3", "kalimba.mp3", "kit_cajon.mp3", "kit_congas.mp3", "kit_darbuka.mp3", "kit_djembe.mp3", "kit_dundun.mp3", "kit_hand.mp3", "kit_orch.mp3", "kit_shekere.mp3", "kit_studio.mp3", "kit_udu.mp3", "mandolin.mp3", "marimba.mp3", "mbira.mp3", "nyunga.mp3", "oboe.mp3", "ocarina.mp3", "piano.mp3", "pipeorgan.mp3", "pizz.mp3", "recorder.mp3", "rhodes.mp3", "sax.mp3", "talkingdrum.mp3", "tenorsax.mp3", "trombone.mp3", "trumpet.mp3", "tuba.mp3", "tubular.mp3", "upright.mp3", "vibes.mp3", "viola.mp3", "violin.mp3", "xylo.mp3"];
