@@ -3566,7 +3566,8 @@ function glyphSegs(ch){
 }
 function layoutTape(){
   var tr = tracks[sel], cssW = tape.parentNode.clientWidth || 300;
-  var scale = cssW < 380 ? 2 : 3, W = Math.floor(cssW / scale);
+  /* typed glyphs drawn at 72.4% of the old pixel size */
+  var scale = (cssW < 380 ? 2 : 3) * .724, W = Math.floor(cssW / scale);
   var cells = [], x = 3, y = 3, gi = 0, text = tr.text;
   for (var i = 0; i < text.length; i++){
     var ch = text[i], w;
