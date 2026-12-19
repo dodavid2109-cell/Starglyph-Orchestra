@@ -1214,6 +1214,9 @@ body{height:100dvh;min-height:0;overflow:hidden;margin:0}
 :root[data-skin="musicbox"] #play{order:2;flex:0 0 auto;position:relative;width:86px;height:58px;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;transform:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 58'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF0C8'/%3E%3Cstop offset='.5' stop-color='%23C9A15E'/%3E%3Cstop offset='1' stop-color='%238E6A2E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M43 22c-6-14-30-22-37-10s9 30 22 22c6-3 10-8 15-12zM43 22c6-14 30-22 37-10s-9 30-22 22c-6-3-10-8-15-12z' fill='url(%23g)' stroke='%235A2A41' stroke-width='2'/%3E%3Ccircle cx='43' cy='24' r='7' fill='url(%23g)' stroke='%235A2A41' stroke-width='2'/%3E%3Crect x='39' y='30' width='8' height='22' rx='3' fill='url(%23g)' stroke='%235A2A41' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 :root[data-skin="musicbox"] body.playing #play{animation:windkey 1.6s linear infinite}
+:root[data-skin="musicbox"] #play canvas.mb-key3d{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none}
+:root[data-skin="musicbox"] #play.key-ready{background-image:none;animation:none!important}
+#play canvas.mb-key3d{display:none} :root[data-skin="musicbox"] #play canvas.mb-key3d{display:block}
 @keyframes windkey{to{transform:rotateY(360deg)}}
 :root[data-skin="musicbox"] #play.on{background-color:transparent}
 :root[data-skin="musicbox"] #playIco,:root[data-skin="musicbox"] #playL{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -3607,6 +3610,7 @@ var SKIN_DECO = {
 var SKIN_HOME = { starchart:'lcd' };
 function applyDeco(){
   document.querySelectorAll('.deco').forEach(function(d){ d.remove(); });
+  if (skin !== 'musicbox'){ var k3 = document.querySelector('#play canvas.mb-key3d'); if (k3) k3.remove(); $('play').classList.remove('key-ready'); }
   ((typeof SKIN_DECO !== 'undefined' && SKIN_DECO[skin]) || []).forEach(function(d){
     var host = document.querySelector(d.to); if (!host) return;
     var t = document.createElement('div'); t.innerHTML = d.html;
@@ -3622,7 +3626,10 @@ function applyDeco(){
   /* Music Box: the ballerina in 3D, loaded only when this look is on */
   var host = skin === 'musicbox' && document.querySelector('.mb-dancer');
   if (host && window.WebGLRenderingContext){
-    import('./3d/dancer.js').then(function(m){ m.mount(host, function(){ return playing || starting || (typeof LS !== 'undefined' && LS.on && !$('lsAudio').paused); }); }).catch(function(){});
+    import('./3d/dancer.js').then(function(m){
+      var going = function(){ return playing || starting || (typeof LS !== 'undefined' && LS.on && !$('lsAudio').paused); };
+      m.mount(host, going); m.mountKey($('play'), going);
+    }).catch(function(){});
   }
 }
 /* Pixel Quest: the dialogue box types out what the display says */
